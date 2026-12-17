@@ -1,6 +1,14 @@
 # The Lamplighter & the Little Wind
 
-A playable 3D storybook adventure set in Willowmere. Original procedural scenery and characters draw on the supplied green, whimsical lamplighter and faun illustrations. The game is a complete first chapter: three lantern puzzles, a cooperative faun, an opening willow arch and a gentle ending.
+A playable 3D storybook prototype set in Willowmere. Original procedural scenery and characters draw on the supplied green, whimsical lamplighter and faun illustrations. A new opening reveals the mountain beacon, forest and valley before descending into the existing village with its three lantern puzzles.
+
+## Current visual milestone
+
+The 21-second opening holds on the distant Great Beacon, follows the forested valley and river, then settles into the village. Use **Pause view**, **Continue journey**, or **Skip to village** (Escape). **Watch the valley opening** on the title screen and pause menu replays it without resetting your progress. The opening is skipped automatically when the system requests reduced motion; an explicitly requested replay starts paused.
+
+The landscape beyond the village is scenic only. The existing arch still leads to the prototype ending. The larger route, two proposed abilities (**Kindle** and **Lantern Song**), autonomous faun and permanent area gates are planned in [the design document](docs/DESIGN.md); those mechanics have not replaced the current puzzles in this visual pass.
+
+The original version was committed before these changes: Git commit `66bc04e`, tag `village-prototype-v1`, in the parent folder. To inspect it safely alongside the current project, run `git worktree add ../lamplighter-original village-prototype-v1` from that folder. This leaves current work untouched.
 
 ## Play without installing anything
 
@@ -15,7 +23,7 @@ npm install
 npm run dev
 ```
 
-Open the local address printed by Vite. `npm run build` produces the static game and its self-contained HTML edition in `dist/`. `npm test` checks every possible lantern pattern, saved-game validation, and navigation around the fountain and over the bridge.
+Open the local address printed by Vite, normally http://127.0.0.1:5173/. `npm run build` produces the static game and its self-contained HTML edition in `dist/`. `npm test` checks lantern patterns, saved-game validation, navigation, opening controls and camera clearance above the valley.
 
 ## Play
 
