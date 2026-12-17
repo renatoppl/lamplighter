@@ -1,13 +1,18 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { Vector3 } from 'three';
-import { World } from '../src/world.js';
-import { LAMPS } from '../src/puzzle.mjs';
-function grove(){const w={hero:{position:new Vector3(0,0,11)},colliders:[{x:0,z:0,r:1.85},...LAMPS.map(l=>({x:l.x,z:l.z,r:.43}))]};for(const name of ['streamX','collision','findPath'])w[name]=World.prototype[name];return w;}
-test('click navigation can reach every lantern and the ending without crossing obstacles',()=>{
-  const w=grove();for(const target of [...LAMPS,{x:0,z:-16}]){const path=w.findPath(new Vector3(target.x,0,target.z));assert.ok(path.length);assert.ok(path.every(p=>!w.collision(p.x,p.z)));const end=path.at(-1);assert.ok(Math.hypot(end.x-target.x,end.z-target.z)<1.6);w.hero.position.copy(end);}
+import {Vector3} from 'three';
+import {World} from '../src/world.js';
+import {LAMPS} from '../src/puzzle.mjs';
+export function grove(){const w={hero:{position:new Vector3(0,0,11)},gateOpen:0,forestOpen:false,colliders:[{x:0,z:0,r:1.85},...LAMPS.map(l=>({x:l.x,z:l.z,r:.43})),{x:-8.7,z:-13.7,r:2.52},{x:8.8,z:-13.4,r:2.76},{x:-4,z:-18,r:.87},{x:5,z:-19,r:.81},{x:-5,z:-21,r:.9},{x:4,z:-23,r:.87}]};for(const name of ['streamX','collision','findPath'])w[name]=World.prototype[name];return w;}
+test('the complete route respects the closed gate, open corridor, water and unlocked bridge',()=>{
+  const w=grove();for(const target of LAMPS.slice(0,3)){const path=w.findPath(target);assert.ok(path.length);assert.ok(path.every(p=>!w.collision(p.x,p.z)));w.hero.position.copy(path.at(-1));}
+  assert.equal(w.findPath({x:0,z:-30}).length,0);
+  w.gateOpen=1;let path=w.findPath({x:0,z:-31.6});assert.ok(path.length);assert.ok(path.every(p=>!w.collision(p.x,p.z)));w.hero.position.copy(path.at(-1));
+  assert.equal(w.findPath({x:0,z:-47.5}).length,0);
+  w.forestOpen=true;path=w.findPath({x:0,z:-47.5});assert.ok(path.length);assert.ok(path.every(p=>!w.collision(p.x,p.z)));w.hero.position.copy(path.at(-1));
+  assert.ok(w.findPath({x:0,z:11}).length,'the player can walk back to the village');
 });
-test('a route around the fountain remains clear and a river crossing uses the bridge',()=>{
-  const w=grove();w.hero.position.set(0,0,8);const around=w.findPath(new Vector3(0,0,-10));assert.ok(around.some(p=>Math.abs(p.x)>2));assert.ok(around.every(p=>Math.hypot(p.x,p.z)>2));
-  const across=w.findPath(new Vector3(-17,0,-5));assert.ok(across.length);for(const p of across){if(Math.abs(p.x-w.streamX(p.z))<1.65)assert.ok(Math.abs(p.z-1.5)<=1);}
+test('fountain and river navigation remains safe for either character',()=>{
+  const w=grove();w.hero.position.set(0,0,8);const around=w.findPath({x:0,z:-10});assert.ok(around.some(p=>Math.abs(p.x)>2));assert.ok(around.every(p=>Math.hypot(p.x,p.z)>2));
+  const across=w.findPath({x:-17,z:-5});assert.ok(across.length);for(const p of across)if(Math.abs(p.x-w.streamX(p.z))<1.65)assert.ok(Math.abs(p.z-1.5)<=1);
 });

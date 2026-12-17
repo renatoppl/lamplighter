@@ -18,8 +18,8 @@ flowchart LR
 
 | Environment | Visual identity | What the player learns | Status |
 | --- | --- | --- | --- |
-| Willowmere | Warm windows, moss, iron lanterns, familiar cobbles | Light a lamp; see that lamps awaken a connected gate | Existing playable art and legacy puzzle |
-| Whispering forest | Tall trunks, roots, moths, shafts of green light | Pip chooses a lamp; Lantern Song invites attention | Planned only |
+| Willowmere | Warm windows, moss, iron lanterns, familiar cobbles | Light a lamp; see that lamps awaken a connected gate | Playable: three remembered sparks open the gate |
+| Whispering forest | Tall trunks, roots, moths, shafts of green light | Pip chooses a lamp; Lantern Song invites attention | Playable first clearing with one spark crossing |
 | Sunken bridges | Broken aqueducts over a wide, misty valley | A puff can carry a spark across a gap | Planned only |
 | Misty terraces | Switchback paths, low walls, sheltered gardens | Shape Pip’s approach; send a gust through fog | Planned only |
 | Summit | Pale stone, snow, wind, a quiet beacon above the clouds | Combine familiar rules in a generous final sequence | Distant silhouette only |
@@ -47,18 +47,18 @@ Menus, journal, and accessibility settings are not additional character abilitie
 4. A puff extinguishes the flame and carries its spark forward. Direction is determined by the approach, aligned to readable paths or cardinal directions, with a generous receiving area.
 5. With no lamp to investigate, accept a Lantern Song invitation or follow at an affectionate distance.
 
-Build and observe this behavior in a small test courtyard before adding fog, chains of relays, or timing puzzles. Consider avoiding tight timing puzzles entirely: route and angle can supply the deduction while retaining a relaxing pace. Never make progression depend on frame-perfect execution.
+The first clearing now provides a small test courtyard for this behavior. Playtest it before adding fog, chains of relays, or timing puzzles. Consider avoiding tight timing puzzles entirely: route and angle can supply the deduction while retaining a relaxing pace. Never make progression depend on frame-perfect execution.
 
 ## Teach rules through visible cause and effect
 
 - First lamp: one flame visibly travels down a ground connection to a gate socket. No riddle is needed.
-- First small courtyard: three lamps, three gate sockets. Every correct action has a visible consequence, and the gate latches open when the circuit completes.
+- First small courtyard: three lamps, three gate sockets. Every kindled lamp permanently fills one socket, and the gate opens after all three have contributed. This onboarding circuit remembers sparks; it does not require simultaneous flames. That lets Pip puff without turning the lesson into a race.
 - Pip’s arrival: he notices a flame, approaches, inhales, and puffs. Let the player watch from a safe position.
 - First cooperative discovery: a puff carries a spark over a low fence into an unreachable lamp. Build the geometry so the effect is clear without precise aiming.
 - Lantern Song: introduce when Pip is idle, close enough to react visibly. Avoid introducing it as a universal hint button.
 - Optional journal and plain-language hints remain available. The GDD’s wordless ideal should not prevent accessible explanations when a player needs one.
 
-## Current milestone: only the opening visuals
+## Approved milestone: the opening visuals
 
 The opening begins high above the valley. The mountain and its small summit beacon establish the destination; the forest and river establish the scale. The camera holds long enough to read the scene, then makes one gentle descent into the existing village. The familiar title screen and playable prototype follow.
 
@@ -70,7 +70,7 @@ Opening beats:
 
 Provide pause, skip, and replay for review. Respect reduced-motion preference by avoiding the automatic flight. Keep saved-game progression untouched. Support both desktop and narrow browser layouts.
 
-Landscape beyond the village is scenery, not a promise of completed playable environments. This pass does not add a second level, autonomous lamp-targeting AI, spark-gust physics, new puzzles, or the two-action replacement. The legacy F action and old chime hint remain until their puzzle system can be replaced together without making the prototype unsolvable.
+This approved version is preserved at `valley-opening-v1` (`52d8750`). Its legacy mechanics remain available in that Git snapshot.
 
 ## Milestones after visual review
 
@@ -79,3 +79,18 @@ Landscape beyond the village is scenery, not a promise of completed playable env
 3. Build one adjacent forest clearing and a real gate transition. Prove that solving one area opens another and progress persists.
 4. Add one unreachable lamp and one spark-gust puzzle. Playtest predictability and readability before expanding the route.
 5. Only then decide which later environments and mechanics deserve production.
+
+
+## Current playable milestone: the first crossing
+
+The user approved the opening and authorized the next gameplay steps. This build covers a short village-to-forest loop and stops at the overlook for playtesting.
+
+- **Kindle and Lantern Song** are the only character abilities; the direct F puff command and answer-revealing Space hint are removed.
+- **Pip acts autonomously**, using reachable path distance, a committed target, visible intention motes and a 1.5-second inhale. Song invites him to the player's current position when free. He follows at a distance otherwise.
+- **Three village sparks are remembered** independently. This is a deliberate relaxation of the suggested simultaneous circuit, so the first lesson has no hurry. Ground connections and gate sockets show what remains to do.
+- **The village gate latches open**, giving access to a continuous forest clearing. Backtracking remains possible.
+- **One cooperative forest crossing** uses an Acorn relay and unreachable Crown lamp. The crescent marks a south-side invitation position. A northward puff (including either north diagonal) carries its spark across the gap; the bridge then opens permanently. A miss is retryable without reset.
+- **The overlook ends the milestone**. No later area is playable yet.
+- **Saving is versioned separately** so old prototype progress is retained. The pause menu can restart this new journey after confirmation.
+
+Review questions for playtesting: Does Space have one clear meaning? Can the player predict Pip's next action? Is the village circuit readable without hints? Does the crescent teach the puff direction naturally? Does the walk into the forest feel like progress toward the mountain?

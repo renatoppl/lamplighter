@@ -16,7 +16,7 @@ const smooth=(a,b,v)=>{const t=clamp((v-a)/(b-a),0,1);return t*t*(3-2*t);};
 const noise=(x,z)=>Math.sin(x*.027+Math.sin(z*.019)*1.8)*Math.cos(z*.024)+.34*Math.sin(x*.097+z*.071)+.15*Math.cos(x*.21-z*.12);
 
 export function valleyHeight(x,z){
-  const villageBlend=smooth(43,76,Math.hypot(x,z));
+  const villageBlend=smooth(50,78,Math.hypot(x,z));
   const foothills=5+noise(x,z)*5.5;
   const left=67*Math.exp(-((x+210)**2/24000+(z+120)**2/88000));
   const right=80*Math.exp(-((x-240)**2/26000+(z+145)**2/120000));

@@ -1,19 +1,30 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { CHAPTERS, LAMPS, isSolved,nearestLamp,validateSave,freshSave } from '../src/puzzle.mjs';
+import {LAMPS,RELAY,RECEIVER,freshSave,validateSave,kindle,puff,nearestLamp} from '../src/puzzle.mjs';
 
-test('each verse has exactly one accepted constellation among all 32 possibilities',()=>{
-  CHAPTERS.forEach((c,stage)=>{const solutions=[];for(let mask=0;mask<32;mask++){const lights=LAMPS.map((_,i)=>!!(mask&(1<<i)));if(isSolved(stage,lights))solutions.push(lights);}assert.deepEqual(solutions,[c.target]);});
-  assert.equal(isSolved(3,[true,true,true,true,true]),false);
+test('each village spark is remembered after Pip extinguishes it, and the gate latches permanently',()=>{
+  const state=freshSave();
+  for(const index of [2,0,1]){assert.equal(kindle(state,index),true);assert.equal(kindle(state,index),false);puff(state,index,{x:1,z:0});assert.equal(state.charged[index],true);}
+  assert.equal(state.villageOpen,true);assert.ok(state.lamps.every(v=>!v));
+  assert.equal(validateSave(JSON.parse(JSON.stringify(state))).villageOpen,true);
 });
-test('the complete route requires both lighting and extinguishing, and every next verse is achievable',()=>{
-  let lights=freshSave().lamps,kindles=0,breezes=0;CHAPTERS.forEach((chapter,stage)=>{assert.equal(isSolved(stage,lights),false);chapter.target.forEach((target,i)=>{if(lights[i]!==target){target?kindles++:breezes++;lights[i]=target;}});assert.equal(isSolved(stage,lights),true);});assert.equal(kindles,8);assert.equal(breezes,5);
+test('the forest receiver needs a northward puff, accepts generous diagonals, and stays unlocked',()=>{
+  for(const direction of [{x:0,z:-1},{x:.707,z:-.707},{x:-.707,z:-.707}]){
+    const state=freshSave();state.villageOpen=true;kindle(state,RELAY);
+    assert.equal(puff(state,RELAY,direction).relay,true);assert.equal(state.forestOpen,true);assert.equal(state.lamps[RECEIVER],true);
+    kindle(state,RELAY);puff(state,RELAY,{x:1,z:0});assert.equal(state.forestOpen,true);
+  }
+  const state=freshSave();assert.equal(kindle(state,RELAY),false);state.villageOpen=true;
+  assert.equal(kindle(state,RECEIVER),false);kindle(state,RELAY);assert.equal(puff(state,RELAY,{x:1,z:0}).relay,false);assert.equal(state.forestOpen,false);
 });
-test('interaction uses real proximity and does not select distant lanterns',()=>{
-  LAMPS.forEach((l,i)=>{assert.equal(nearestLamp(l.x+1,l.z),i);});assert.equal(nearestLamp(0,0),-1);assert.equal(nearestLamp(0,17),-1);
+test('interaction never selects the unreachable receiver or a distant lamp',()=>{
+  LAMPS.slice(0,4).forEach((l,i)=>assert.equal(nearestLamp(l.x+1,l.z),i));
+  assert.equal(nearestLamp(0,-44),-1);assert.equal(nearestLamp(0,17),-1);
 });
-test('saved games resume with a valid stage and bounded finite coordinates',()=>{
-  const good={...freshSave(),stage:2,lamps:[true,false,true,false,false],x:5,z:-3};assert.deepEqual(validateSave(good),good);
-  for(const bad of [null,{}, {...good,stage:99},{...good,lamps:['yes',false,false,false,false]},{...good,lamps:[]},{...good,version:2}])assert.deepEqual(validateSave(bad),freshSave());
-  assert.equal(validateSave({...good,x:Infinity}).x,0);assert.equal(validateSave({...good,z:-200}).z,-17);assert.equal(validateSave({...good,completed:true}).completed,false);assert.equal(validateSave({...good,stage:3,completed:true}).completed,true);
+test('new saves validate progress and preserve old prototype saves by rejecting the old schema',()=>{
+  const state=freshSave();for(let i=0;i<3;i++)kindle(state,i);kindle(state,RELAY);puff(state,RELAY,{x:0,z:-1});state.area='forest';state.x=1;state.z=-47;state.completed=true;
+  assert.deepEqual(validateSave(JSON.parse(JSON.stringify(state))),state);
+  for(const raw of [null,{}, {...state,version:1},{...state,lamps:[]},{...state,charged:[true,'yes',false]}])assert.deepEqual(validateSave(raw),freshSave());
+  const bad=validateSave({...freshSave(),x:Infinity,z:-999,area:'forest',forestOpen:true,completed:true});
+  assert.equal(bad.x,0);assert.equal(bad.z,-14.5);assert.equal(bad.area,'village');assert.equal(bad.forestOpen,false);assert.equal(bad.completed,false);
 });
