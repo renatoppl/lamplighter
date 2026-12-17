@@ -1,6 +1,6 @@
 # The Lamplighter & the Little Wind — direction and next steps
 
-Working design, 16 December 2026. The supplied GDD is inspiration, not a fixed specification. Development and review stay local. The original village is preserved at Git tag `village-prototype-v1` (`66bc04e`).
+Working design, 17 December 2026. The supplied GDD is inspiration, not a fixed specification. Development and review stay local. The original village is preserved at Git tag `village-prototype-v1` (`66bc04e`).
 
 ## The journey
 
@@ -20,7 +20,7 @@ flowchart LR
 | --- | --- | --- | --- |
 | Willowmere | Warm windows, moss, iron lanterns, familiar cobbles | Light a lamp; see that lamps awaken a connected gate | Playable: three remembered sparks open the gate |
 | Whispering forest | Tall trunks, roots, moths, shafts of green light | Pip chooses a lamp; Lantern Song invites attention | Playable first clearing with one spark crossing |
-| Sunken bridges | Broken aqueducts over a wide, misty valley | A puff can carry a spark across a gap | Planned only |
+| Sunken bridges | Broken aqueducts over a wide, misty valley | Invite Pip to opposite sides of one lamp; two puffs restore a crossing | Playable: one courtyard and mountain overlook |
 | Misty terraces | Switchback paths, low walls, sheltered gardens | Shape Pip’s approach; send a gust through fog | Planned only |
 | Summit | Pale stone, snow, wind, a quiet beacon above the clouds | Combine familiar rules in a generous final sequence | Distant silhouette only |
 
@@ -81,9 +81,9 @@ This approved version is preserved at `valley-opening-v1` (`52d8750`). Its legac
 5. Only then decide which later environments and mechanics deserve production.
 
 
-## Current playable milestone: the first crossing
+## Approved milestone: the first crossing
 
-The user approved the opening and authorized the next gameplay steps. This build covers a short village-to-forest loop and stops at the overlook for playtesting.
+The user approved the opening and authorized the next gameplay steps. This checkpoint covers a short village-to-forest loop and stops at the overlook for playtesting. It is preserved at `first-crossing-v1` (`db5317b`).
 
 - **Kindle and Lantern Song** are the only character abilities; the direct F puff command and answer-revealing Space hint are removed.
 - **Pip acts autonomously**, using reachable path distance, a committed target, visible intention motes and a 1.5-second inhale. Song invites him to the player's current position when free. He follows at a distance otherwise.
@@ -94,3 +94,18 @@ The user approved the opening and authorized the next gameplay steps. This build
 - **Saving is versioned separately** so old prototype progress is retained. The pause menu can restart this new journey after confirmation.
 
 Review questions for playtesting: Does Space have one clear meaning? Can the player predict Pip's next action? Is the village circuit readable without hints? Does the crescent teach the puff direction naturally? Does the walk into the forest feel like progress toward the mountain?
+
+## Current playable milestone: Sunken Bridges
+
+After approving the first crossing, the user authorized the next gameplay steps. Extend only into one aqueduct courtyard, then stop for another playtest. The terraces and summit remain future work.
+
+- Follow the path beyond the forest Crown into an open basin of worn pale stone, shallow green water, ruined arches and drifting mist. The change from enclosed trees to an open ruin should feel like a new chapter.
+- A single reachable **Reed** lantern sits between two unreachable island lamps: **Amber** to the west and **Pearl** to the east.
+- Pip's puff carries the Reed's spark away from his approach. Invite him to one crescent, wait for him to arrive, then Kindle. Each cardinal direction and its two neighboring diagonals succeeds; there is no precise timing requirement.
+- Each receiver permanently restores one of two stone spans across the northern gap. Either order is valid, and an already restored span cannot be lost. Colored connections and two sockets at the crossing show what each receiver does. The HUD counts spans explicitly.
+- Pip approaches the side of the lamp facing his starting position. Grid rounding must not turn an intentional west/east invitation into an unrelated puff.
+- Cross both spans to a quiet overlook. The camera gently lifts its gaze toward the same Great Beacon seen at the start. This is the milestone endpoint, with uninterrupted backtracking all the way to Willowmere.
+- **Replay the two winds** in the ending and pause menus resets only this courtyard, placing both friends safely at its entrance and keeping earlier crossings open.
+- Version 3 uses its own local save slot and imports version 2 progress. A completed forest checkpoint becomes a continuing journey. Partial spans and sparks already earned in flight survive reload.
+
+Playtest questions: Do the opposite crescents make the direction rule clear? Does a puff feel like Pip's own choice while remaining predictable? Is each receiver's effect on the bridge visible? Does the open basin provide a satisfying change of scenery? Is the mountain glimpse a good place to pause?

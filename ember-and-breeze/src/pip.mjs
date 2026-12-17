@@ -21,7 +21,12 @@ export class PipBrain {
       this.think=.7;let best=null;
       lamps.forEach((lamp,index)=>{
         if(!lamp.lit||lamp.unreachable||distance(this.position,lamp)>28)return;
-        const route=navigate(this.position,lamp),end=route.at(-1)||this.position;
+        // Keep the final approach on Pip's side of the flame. Grid rounding at the
+        // lamp's blocked center must not turn a west-side invitation into a south puff.
+        const d=distance(this.position,lamp),approach=d>1.2?{x:lamp.x+(this.position.x-lamp.x)/d*1.15,z:lamp.z+(this.position.z-lamp.z)/d*1.15}:this.position;
+        let route=navigate(this.position,blocked(approach.x,approach.z)?lamp:approach);
+        if(!route.length&&d>1.8)route=navigate(this.position,lamp);
+        const end=route.at(-1)||this.position;
         if(distance(end,lamp)>1.8||!route.length&&distance(this.position,lamp)>1.8)return;
         const length=pathLength(this.position,route);
         if(!best||length<best.length-.01)best={index,route,length};

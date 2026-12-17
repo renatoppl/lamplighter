@@ -23,7 +23,9 @@ export function valleyHeight(x,z){
   let mountain=0;
   for(const p of peaks){const dx=(x-p.x)/p.rx,dz=(z-p.z)/p.rz,r=Math.hypot(dx,dz),a=Math.atan2(dz,dx);const ridge=1+(.24*Math.sin(a*5+r*8)+.1*Math.sin(a*11-r*5))*smooth(.03,.28,r);const relief=(Math.sin(x*.11+z*.075)*3+Math.cos(z*.12-x*.09)*2)*smooth(.025,.2,r)*(1-smooth(.7,1,r));mountain=Math.max(mountain,Math.pow(Math.max(0,1-r*ridge),1.2)*p.h+relief);}
   const valleyCarve=1-.83*Math.exp(-((x+18+Math.sin(z*.013)*20)**2)/2200);
-  return -.72+villageBlend*(Math.max(mountain,(foothills+left+right)*valleyCarve)+noise(x,z)*1.8*smooth(50,140,-z));
+  const height= -.72+villageBlend*(Math.max(mountain,(foothills+left+right)*valleyCarve)+noise(x,z)*1.8*smooth(50,140,-z));
+  const basin=smooth(46,55,-z)*(1-smooth(86,104,-z))*(1-smooth(35,52,Math.abs(x)));
+  return THREE.MathUtils.lerp(height,-5,basin);
 }
 
 function material(color,extra={}){return new THREE.MeshStandardMaterial({color,roughness:1,...extra});}
@@ -85,7 +87,7 @@ export class Landscape {
   }
   buildForest(){
     const trees=[],random=this.random;let attempts=0;
-    while(trees.length<8000&&attempts++<45000){const x=(random()-.5)*810,z=195-random()*840,y=valleyHeight(x,z);if(Math.hypot(x,z)<50||y>125||Math.abs(x-this.riverX(z))<7||Math.abs(x)<8&&z>-180&&z<-45)continue;trees.push({x,y,z,s:4+random()*8,kind:random(),tint:random()});}
+    while(trees.length<8000&&attempts++<45000){const x=(random()-.5)*810,z=195-random()*840,y=valleyHeight(x,z);if(Math.abs(x)<49&&z<-47&&z>-108||Math.hypot(x,z)<50||y>125||Math.abs(x-this.riverX(z))<7||Math.abs(x)<8&&z>-180&&z<-45)continue;trees.push({x,y,z,s:4+random()*8,kind:random(),tint:random()});}
     const leaves=new THREE.InstancedMesh(new THREE.IcosahedronGeometry(1,1),material(0xffffff),trees.length*2),trunks=new THREE.InstancedMesh(new THREE.CylinderGeometry(.2,.35,1,5),material(0x53604a),trees.length),pine=new THREE.InstancedMesh(new THREE.ConeGeometry(1,1,7),material(0xffffff),trees.length*2),o=new THREE.Object3D();
     for(let i=0;i<trees.length;i++){const t=trees[i],c=new THREE.Color([0x244c3c,0x355c43,0x38634a,0x496d4e][i%4]).offsetHSL((t.tint-.5)*.035,0,(t.tint-.5)*.018);
       o.position.set(t.x,t.y+t.s*.3,t.z);o.rotation.set(0,t.tint*6,0);o.scale.set(t.s*.15,t.s*.65,t.s*.15);o.updateMatrix();trunks.setMatrixAt(i,o.matrix);

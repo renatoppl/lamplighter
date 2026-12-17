@@ -27,7 +27,7 @@ test('Pip ignores unreachable flames and does not retarget when a closer flame a
 });
 test('Pip chooses by reachable path distance and a stable lamp-order tie break',()=>{
   const brain=new PipBrain({x:0,z:0}),lamps=[{x:0,z:2,lit:true},{x:5,z:0,lit:true}];
-  const navigate=(_start,lamp)=>lamp.z===2?[{x:8,z:2},{x:0,z:2}]:[{x:5,z:0}];
+  const navigate=(_start,lamp)=>lamp.x===0?[{x:8,z:2},{x:0,z:2}]:[{x:5,z:0}];
   brain.update(.01,{lamps,player:{x:0,z:0},navigate,blocked:()=>false});assert.equal(brain.target,1);
 });
 
@@ -39,4 +39,22 @@ test('a sideways puff can be retried by inviting Pip south, with no manual puff 
   for(let i=0;i<30;i++)brain.update(.05,context());
   assert.equal(brain.invite(w.hero.position,navigate),'coming');for(let i=0;i<100;i++)brain.update(.05,context());
   kindle(state,RELAY);assert.equal(awaitPuff().relay,true);assert.equal(state.forestOpen,true);
+});
+
+test('the two aqueduct crescents produce opposite puffs through normal song and autonomous approach',()=>{
+  for(const order of [[-1,1],[1,-1]]){
+    const w=clearing();w.forestOpen=true;w.spans=[false,false];w.hero.position.set(0,0,-57);
+    const state=freshSave();state.villageOpen=true;state.forestOpen=true;const brain=new PipBrain({x:0,z:-56});
+    const navigate=(start,end)=>w.findPath(end,start),context=()=>({lamps:LAMPS.map((l,i)=>({...l,lit:state.lamps[i]})),player:w.hero.position,navigate,blocked:(x,z)=>w.collision(x,z)});
+    for(const side of order){
+      w.hero.position.set(side*2.25,0,-61);assert.equal(brain.invite(w.hero.position,navigate),'coming');
+      for(let i=0;i<160;i++){brain.update(.05,context());if(brain.mode==='rest')break;}
+      assert.equal(brain.mode,'rest');assert.ok(Math.hypot(brain.position.x-side*2.25,brain.position.z+61)<.55);
+      kindle(state,5);let event;
+      for(let i=0;i<180&&!event;i++)event=brain.update(.05,context()).find(e=>e.type==='puff');
+      assert.ok(event);assert.equal(puff(state,event.index,event.direction).receiver,side<0?7:6);
+      w.spans=[...state.spans];for(let i=0;i<26;i++)brain.update(.05,context());
+    }
+    assert.deepEqual(state.spans,[true,true]);
+  }
 });

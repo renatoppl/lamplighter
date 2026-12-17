@@ -6,6 +6,7 @@ import { OutputPass } from 'three/addons/postprocessing/OutputPass.js';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import { findPath as navigate } from './navigation.mjs';
 import { LAMPS } from './puzzle.mjs';
+import { buildBridgesScenery, BridgeMechanisms } from './bridges.js';
 import { Landscape } from './landscape.js';
 import { OpeningFlight, openingPose } from './opening.mjs';
 
@@ -25,24 +26,24 @@ function glowTexture(){const c=document.createElement('canvas');c.width=c.height
 
 export class World {
   constructor(canvas){
-    this.canvas=canvas;this.time=0;this.started=false;this.reducedMotion=false;this.quality='high';this.lamps=[];this.colliders=[];this.particles=[];this.winds=[];this.waves=[];this.walking=0;this.angle=0;this.goalAngle=0;this.gateOpen=0;this.forestOpen=false;this.pipBrain=null;this.bloomLevel=0;this.fireflyOffsets=[];this.leafClusters=[];
+    this.canvas=canvas;this.time=0;this.started=false;this.reducedMotion=false;this.quality='high';this.lamps=[];this.colliders=[];this.particles=[];this.winds=[];this.waves=[];this.walking=0;this.angle=0;this.goalAngle=0;this.gateOpen=0;this.forestOpen=false;this.spans=[false,false];this.pipBrain=null;this.bloomLevel=0;this.fireflyOffsets=[];this.leafClusters=[];
     this.scene=new THREE.Scene();this.scene.background=new THREE.Color(0x243f40);this.scene.fog=new THREE.FogExp2(0x2d5050,.018);this.opening=new OpeningFlight();this.valleyFog=new THREE.Color(0x789d91);this.villageFog=new THREE.Color(0x2d5050);
     this.renderer=new THREE.WebGLRenderer({canvas,antialias:true,powerPreference:'high-performance'});this.renderer.setPixelRatio(Math.min(devicePixelRatio,1.6));this.renderer.shadowMap.enabled=true;this.renderer.shadowMap.type=THREE.PCFSoftShadowMap;this.renderer.toneMapping=THREE.ACESFilmicToneMapping;this.renderer.toneMappingExposure=1.16;this.renderer.outputColorSpace=THREE.SRGBColorSpace;
     this.camera=new THREE.PerspectiveCamera(41,1,.1,1800);this.camera.position.set(24,22,34);this.look=new THREE.Vector3(0,1,0);this.camera.lookAt(this.look);
     this.composer=new EffectComposer(this.renderer);this.composer.addPass(new RenderPass(this.scene,this.camera));this.bloom=new UnrealBloomPass(new THREE.Vector2(800,600),.48,.6,.85);this.composer.addPass(this.bloom);this.composer.addPass(new OutputPass());
     this.texture=glowTexture();this.scene.add(new THREE.HemisphereLight(0xb7d6c4,0x33492d,2.1));
-    const sun=new THREE.DirectionalLight(0xffd799,3.4);sun.position.set(-18,29,10);sun.castShadow=true;sun.shadow.mapSize.set(2048,2048);Object.assign(sun.shadow.camera,{left:-30,right:30,top:30,bottom:-30,near:1,far:90});sun.shadow.normalBias=.06;sun.shadow.bias=-.0002;sun.shadow.radius=4;this.scene.add(sun);this.sun=sun;
+    const sun=new THREE.DirectionalLight(0xffd799,3.4);sun.position.set(-18,29,10);sun.castShadow=true;sun.shadow.mapSize.set(2048,2048);Object.assign(sun.shadow.camera,{left:-30,right:30,top:30,bottom:-30,near:1,far:90});sun.shadow.normalBias=.06;sun.shadow.bias=-.0002;sun.shadow.radius=4;this.scene.add(sun,sun.target);this.sun=sun;
     const rim=new THREE.DirectionalLight(0x9cd4d4,1.5);rim.position.set(12,15,-20);this.scene.add(rim);
-    this.terrain();this.paths();this.water();this.village();this.shrine();this.forest();this.plants();this.details();this.batchScenery();this.landscape=new Landscape(this.scene,this.texture);
+    this.terrain();this.paths();this.water();this.village();this.shrine();this.forest();this.plants();this.details();buildBridgesScenery(this.scene);this.batchScenery();this.landscape=new Landscape(this.scene,this.texture);
     LAMPS.forEach((l,i)=>this.createLamp(l,i));this.hero=this.character(false);this.hero.position.set(0,0,11);this.hero.rotation.y=.3;this.scene.add(this.hero);this.pip=this.character(true);this.pip.position.set(-2,0,12);this.scene.add(this.pip);
-    this.buildMechanics();
+    this.buildMechanics();this.bridges=new BridgeMechanisms(this.scene,this.texture);
     this.heroLight=new THREE.PointLight(0xffdc92,7,6,2);this.heroLight.position.set(.4,2.4,.3);this.hero.add(this.heroLight);
     this.makeFireflies();this.resize();this.raycaster=new THREE.Raycaster();this.floor=new THREE.Plane(new THREE.Vector3(0,1,0),0);this.applyOpeningPose();
     this.marker=new THREE.Mesh(new THREE.RingGeometry(.21,.25,40),new THREE.MeshBasicMaterial({color:0xe9d899,transparent:true,opacity:0,side:THREE.DoubleSide,depthWrite:false}));this.marker.rotation.x=-Math.PI/2;this.marker.position.y=.08;this.scene.add(this.marker);
   }
   terrain(){
     const geo=new THREE.PlaneGeometry(110,110,70,70);geo.rotateX(-Math.PI/2);const p=geo.attributes.position;const cols=[];
-    for(let i=0;i<p.count;i++){const x=p.getX(i),z=p.getZ(i),distance=Math.hypot(x,z);p.setY(i,z<-23&&Math.abs(x)<14?-.14:-.14+Math.sin(x*.27)*Math.cos(z*.3)*Math.max(0,distance-12)*.024);const c=new THREE.Color(C.ground);c.offsetHSL(between(-.025,.025),between(-.06,.06),between(-.035,.035));cols.push(c.r,c.g,c.b);}geo.setAttribute('color',new THREE.Float32BufferAttribute(cols,3));geo.computeVertexNormals();this.ground=mesh(geo,new THREE.MeshStandardMaterial({vertexColors:true,roughness:1}),this.scene);this.ground.receiveShadow=true;
+    for(let i=0;i<p.count;i++){const x=p.getX(i),z=p.getZ(i),distance=Math.hypot(x,z);p.setY(i,z<-23&&Math.abs(x)<14?-.14:-.14+Math.sin(x*.27)*Math.cos(z*.3)*Math.max(0,distance-12)*.024);if(z<-48)p.setY(i,THREE.MathUtils.lerp(-.14,-5,THREE.MathUtils.smoothstep(-z,48,55)));const c=new THREE.Color(C.ground);c.offsetHSL(between(-.025,.025),between(-.06,.06),between(-.035,.035));cols.push(c.r,c.g,c.b);}geo.setAttribute('color',new THREE.Float32BufferAttribute(cols,3));geo.computeVertexNormals();this.ground=mesh(geo,new THREE.MeshStandardMaterial({vertexColors:true,roughness:1}),this.scene);this.ground.receiveShadow=true;
     for(let i=0;i<18;i++){const angle=i/18*Math.PI*2,r=between(39,53);if(Math.sin(angle)*r<-25&&Math.abs(Math.cos(angle)*r)<18)continue;sphere(this.scene,Math.cos(angle)*r,-1,Math.sin(angle)*r,between(7,13),between(3,7),between(7,13),0x3e6055,2);}
   }
   batchScenery(){
@@ -150,9 +151,7 @@ export class World {
     const water=mesh(new THREE.PlaneGeometry(23,3.6),new THREE.MeshStandardMaterial({color:0x497e78,emissive:0x285c58,emissiveIntensity:.25,roughness:.28,metalness:.25}),this.scene,0,.065,-40.4);water.rotation.x=-Math.PI/2;
     for(let side of [-1,1])for(let x=-10;x<=10;x+=1.25){if(Math.abs(x)<2)continue;sphere(this.scene,x,.22,-40.4+side*1.9,.7,.4,.5,0x7d9986);}
     for(let x of [-5,5]){cyl(this.scene,x,1.2,-47.5,.2,.3,2.4,0x8c9e84,7);sphere(this.scene,x,2.5,-47.5,.4,.4,.4,0xc6c7a5);}
-    lineTube(this.scene,[[-5,.7,-48],[-2,.6,-48],[2,.6,-48],[5,.7,-48]],.08,0x637b60);
-    // The northern route is visibly unfinished beyond this safe stopping place.
-    for(let i=0;i<9;i++)sphere(this.scene,-8+i*2,0,-52,1.5,between(1,2),1.4,0x728776);
+    for(const side of [-1,1])lineTube(this.scene,[[side*5,.7,-48],[side*3,.6,-48]],.08,0x637b60);
   }
   buildMechanics(){
     const routes=[[[ -4.5,.12,6],[-8,.12,5],[-9,.12,-8],[-3,.12,-12],[-.85,.12,-16]],[[0,.12,-7.5],[-1,.12,-10],[0,.12,-16]],[[6.5,.12,-3],[7.7,.12,-7],[3,.12,-12],[.85,.12,-16]]];
@@ -172,13 +171,14 @@ export class World {
   }
   syncStory(state,animate=true){
     this.gateOpen=state.villageOpen?1:0;this.forestOpen=state.forestOpen;
-    this.forestBridge.visible=state.forestOpen;
+    this.forestBridge.visible=state.forestOpen;this.spans=[...state.spans];this.bridges.sync(this.spans,animate);
     state.lamps.forEach((lit,i)=>{this.lamps[i].lit=lit;});
     state.charged.forEach((charged,i)=>{const c=this.circuits[i];if(charged&&!c.charged&&animate)this.travelSpark(c.curve,LAMPS[i].color,1.7);c.charged=charged;c.material.color.set(charged?LAMPS[i].color:0x657b65);c.socket.material.emissiveIntensity=charged?1.8:0;});
     this.pool.material.emissiveIntensity=.2+state.charged.filter(Boolean).length*.3;
   }
   travelSpark(curve,color,duration){const s=new THREE.Sprite(new THREE.SpriteMaterial({map:this.texture,color,transparent:true,depthWrite:false}));s.scale.setScalar(1.5);this.scene.add(s);this.sparkTravels.push({sprite:s,curve,elapsed:0,duration});}
-  relaySpark(direction,success){const from=new THREE.Vector3(0,3.5,-34),to=success?new THREE.Vector3(0,3.5,-44):from.clone().add(new THREE.Vector3(direction.x*7,-1,direction.z*7)),mid=from.clone().lerp(to,.5);mid.y+=1.2;this.travelSpark(new THREE.CatmullRomCurve3([from,mid,to]),0xe5f5bd,1.4);}
+  relaySpark(index,direction,receiver){const lamp=LAMPS[index],target=LAMPS[receiver],from=new THREE.Vector3(lamp.x,3.5,lamp.z),to=target?new THREE.Vector3(target.x,3.5,target.z):from.clone().add(new THREE.Vector3(direction.x*7,-1,direction.z*7)),mid=from.clone().lerp(to,.5);mid.y+=1.2;this.travelSpark(new THREE.CatmullRomCurve3([from,mid,to]),target?.color||0xe5f5bd,1.4);}
+
   createLamp(data,index){
     const g=new THREE.Group();g.position.set(data.x,0,data.z);this.scene.add(g);this.colliders.push({x:data.x,z:data.z,r:.43});
     cyl(g,0,.07,0,.55,.64,.16,0xb0ab83,12);cyl(g,0,.24,0,.24,.34,.3,C.iron);cyl(g,0,1.7,0,.065,.12,2.8,C.iron);cyl(g,0,.6,0,.14,.19,.3,C.iron);cyl(g,0,2.92,0,.2,.15,.12,C.iron);
@@ -218,26 +218,31 @@ export class World {
   blow(index){const target=new THREE.Vector3(LAMPS[index].x,3.5,LAMPS[index].z),from=this.pip.position.clone().add(new THREE.Vector3(0,1.45,0));const pos=new Float32Array(48*3),vel=[];for(let i=0;i<48;i++){const p=from.clone().lerp(target,rand()*.5);p.x+=between(-.2,.2);p.y+=between(-.2,.2);p.z+=between(-.2,.2);pos.set(p.toArray(),i*3);vel.push(target.clone().sub(from).multiplyScalar(.7).add(new THREE.Vector3(between(-.3,.3),between(-.2,.2),between(-.3,.3))));}const geo=new THREE.BufferGeometry();geo.setAttribute('position',new THREE.BufferAttribute(pos,3));const points=new THREE.Points(geo,new THREE.PointsMaterial({color:0xd9edcf,size:.18,map:this.texture,transparent:true,opacity:.8,depthWrite:false,blending:THREE.AdditiveBlending}));this.scene.add(points);this.winds.push({points,vel,life:1.3,max:1.3});this.pip.lookAt(target.x,0,target.z);this.pip.userData.blowUntil=this.time+1.2;}
   chime(){const ring=mesh(new THREE.RingGeometry(.96,1,80),new THREE.MeshBasicMaterial({color:0xe8d7a0,transparent:true,opacity:.7,side:THREE.DoubleSide,depthWrite:false}),this.scene,this.hero.position.x,.1,this.hero.position.z);ring.rotation.x=-Math.PI/2;this.waves.push({ring,life:2.8});this.burst(this.hero.position.clone().add(new THREE.Vector3(0,1.8,0)),0xe9e0b1,18);}
   collision(x,z){
-    if(x<-21||x>21||z>20||z<-49)return true;
+    if(x<-21||x>21||z>20||z<-83)return true;
     if(z<-14.8&&z>-17.6&&!this.gateOpen)return true;
     if(z<=-17.5&&z>-25.5&&Math.abs(x)>2.5)return true;
     if(z<=-25.5&&z>-38.5&&Math.abs(x)>9.2)return true;
     if(z<=-38.5&&z>-42.3&&(!this.forestOpen||Math.abs(x)>1.35))return true;
-    if(z<=-42.3&&Math.abs(x)>5.8)return true;
-    if(Math.abs(x-this.streamX(z))<1.65&&Math.abs(z-1.5)>1)return true;
+    if(z<=-42.3&&z>-49&&Math.abs(x)>5.8)return true;
+    if(z<=-49&&z>-55.5&&Math.abs(x)>2)return true;
+    if(z<=-55.5&&z>-67&&Math.hypot(x,z+61)>6.3)return true;
+    if(z<=-67&&z>-71&&(!this.spans?.[0]||Math.abs(x)>1.35))return true;
+    if(z<=-71&&z>-75&&(!this.spans?.[1]||Math.abs(x)>1.35))return true;
+    if(z<=-75&&Math.abs(x)>5.5)return true;
+    if(z>-48&&Math.abs(x-this.streamX(z))<1.65&&Math.abs(z-1.5)>1)return true;
     return this.colliders.some(c=>Math.hypot(x-c.x,z-c.z)<c.r+.25);
   }
   findPath(target,start=this.hero.position){return navigate(start,target,(x,z)=>this.collision(x,z)).map(p=>new THREE.Vector3(p.x,0,p.z));}
   elevation(x,z){const d=(x-this.streamX(1.5))/2.8;return Math.abs(z-1.5)<1.15&&Math.abs(d)<1?.25+Math.cos(d*Math.PI/2)*.45:0;}
   walk(dx,dz,dt){const p=this.hero.position,speed=4.1,move=new THREE.Vector3(dx,0,dz);if(move.length()>1)move.normalize();move.multiplyScalar(speed*dt);let moved=false;if(!this.collision(p.x+move.x,p.z)){p.x+=move.x;moved=true;}if(!this.collision(p.x,p.z+move.z)){p.z+=move.z;moved=true;}if(move.length()>.002&&moved){const a=Math.atan2(move.x,move.z);this.hero.rotation.y+=Math.atan2(Math.sin(a-this.hero.rotation.y),Math.cos(a-this.hero.rotation.y))*Math.min(1,dt*12);this.walking=1;}else this.walking=0;}
-  clickGround(clientX,clientY){const rect=this.canvas.getBoundingClientRect();const p=new THREE.Vector2((clientX-rect.left)/rect.width*2-1,-(clientY-rect.top)/rect.height*2+1);this.raycaster.setFromCamera(p,this.camera);const target=new THREE.Vector3();if(this.raycaster.ray.intersectPlane(this.floor,target)&&Math.abs(target.x)<22&&target.z<21&&target.z>-50){this.marker.position.set(target.x,.08,target.z);this.marker.material.opacity=.8;return target;}return null;}
+  clickGround(clientX,clientY){const rect=this.canvas.getBoundingClientRect();const p=new THREE.Vector2((clientX-rect.left)/rect.width*2-1,-(clientY-rect.top)/rect.height*2+1);this.raycaster.setFromCamera(p,this.camera);const target=new THREE.Vector3();if(this.raycaster.ray.intersectPlane(this.floor,target)&&Math.abs(target.x)<22&&target.z<21&&target.z>-84){this.marker.position.set(target.x,.08,target.z);this.marker.material.opacity=.8;return target;}return null;}
   resize(){const w=this.canvas.clientWidth,h=this.canvas.clientHeight;this.camera.aspect=w/h;this.camera.updateProjectionMatrix();this.renderer.setSize(w,h,false);this.composer.setSize(w,h);}
   setQuality(q){this.quality=q;this.renderer.setPixelRatio(q==='low'?1:Math.min(devicePixelRatio,1.6));this.renderer.shadowMap.enabled=q!=='low';this.resize();}
   applyOpeningPose(){const pose=openingPose(this.opening.progress,this.camera.aspect);this.camera.position.copy(pose.position);this.look.copy(pose.target);this.camera.fov=pose.fov;this.camera.updateProjectionMatrix();this.scene.fog.density=pose.fog;this.scene.fog.color.copy(this.valleyFog).lerp(this.villageFog,pose.travel);this.camera.lookAt(this.look);}
   replayOpening(){this.opening.restart();this.applyOpeningPose();}
   skipOpening(){this.opening.skip();this.applyOpeningPose();}
   update(dt,paused=false){
-    this.time+=dt;const t=this.time,motion=this.reducedMotion?.15:1;this.waterMat.uniforms.time.value=t*motion;this.portal.material.uniforms.time.value=t*motion;this.portal.material.uniforms.amount.value=THREE.MathUtils.lerp(this.portal.material.uniforms.amount.value,this.gateOpen?.045:.34,dt);this.gateLight.intensity=THREE.MathUtils.lerp(this.gateLight.intensity,this.gateOpen?30:0,dt);
+    this.time+=dt;this.bridges.update(dt,this.time,this.reducedMotion?.15:1);const t=this.time,motion=this.reducedMotion?.15:1;this.waterMat.uniforms.time.value=t*motion;this.portal.material.uniforms.time.value=t*motion;this.portal.material.uniforms.amount.value=THREE.MathUtils.lerp(this.portal.material.uniforms.amount.value,this.gateOpen?.045:.34,dt);this.gateLight.intensity=THREE.MathUtils.lerp(this.gateLight.intensity,this.gateOpen?30:0,dt);
     this.gem.rotation.y=t*.35;this.gem.position.y=1.85+Math.sin(t)*.07*motion;
     this.lamps.forEach(l=>{l.level=THREE.MathUtils.lerp(l.level,l.lit?1:0,Math.min(1,dt*4));l.glassMat.emissiveIntensity=l.level*.9;l.flame.visible=l.level>.01;l.flame.scale.y=1.8+Math.sin(t*5+l.index)*.2*motion;l.sprite.material.opacity=l.level*.65;l.light.intensity=l.level*(12+Math.sin(t*4+l.index)*.7);l.halo.material.opacity=.12+l.level*.24;});
     const p=this.fireflies.geometry.attributes.position;for(let i=0;i<this.fireflyOffsets.length;i++){const f=this.fireflyOffsets[i];p.setXYZ(i,f.x+Math.sin(t*.21+f.phase)*1.4*motion,f.y+Math.sin(t*.4+f.phase)*.6*motion,f.z+Math.cos(t*.16+f.phase)*1.4*motion);}p.needsUpdate=true;
@@ -262,9 +267,11 @@ export class World {
     else{
     this.angle=THREE.MathUtils.lerp(this.angle,this.goalAngle,Math.min(1,dt*3));let desired,look;
     if(!this.started){const drift=Math.sin(t*.025)*.035*motion,a=.32+drift;const distance=this.camera.aspect<.9?42:34;desired=new THREE.Vector3(Math.sin(a)*distance,28,Math.cos(a)*distance);look=new THREE.Vector3(-2,1,0);}
-    else{const p=this.hero.position,portrait=this.camera.aspect<.9,forest=THREE.MathUtils.smoothstep(-p.z,19,28),distance=THREE.MathUtils.lerp(portrait?27:24,portrait?23:19,forest);desired=new THREE.Vector3(p.x*.8+Math.sin(this.angle+.25)*distance,THREE.MathUtils.lerp(portrait?25:22,portrait?35:31,forest),p.z+Math.cos(this.angle+.25)*distance);look=new THREE.Vector3(p.x*.8,0,p.z-2);}
-    this.camera.position.lerp(desired,Math.min(1,dt*.8));this.look.lerp(look,Math.min(1,dt*1.5));this.camera.lookAt(this.look);this.scene.fog.density=.018;this.scene.fog.color.copy(this.villageFog);
+    else{const p=this.hero.position,portrait=this.camera.aspect<.9,narrow=this.camera.aspect<.6,forest=THREE.MathUtils.smoothstep(-p.z,19,28),basin=THREE.MathUtils.smoothstep(-p.z,49,57),vista=THREE.MathUtils.smoothstep(-p.z,77,82),distance=THREE.MathUtils.lerp(THREE.MathUtils.lerp(THREE.MathUtils.lerp(portrait?27:24,portrait?23:19,forest),narrow?40:portrait?28:25,basin),portrait?44:40,vista);desired=new THREE.Vector3(p.x*.8*(1-basin)+Math.sin(this.angle+.25)*distance,THREE.MathUtils.lerp(THREE.MathUtils.lerp(THREE.MathUtils.lerp(portrait?25:22,portrait?35:31,forest),narrow?48:portrait?35:31,basin),16,vista),p.z+Math.cos(this.angle+.25)*distance);look=new THREE.Vector3(p.x*.8*(1-basin),THREE.MathUtils.lerp(0,26,vista),p.z-2-basin*4-vista*100);}
+
+    this.camera.position.lerp(desired,Math.min(1,dt*.8));this.look.lerp(look,Math.min(1,dt*1.5));this.camera.lookAt(this.look);const vista=this.started?THREE.MathUtils.smoothstep(-this.hero.position.z,77,82):0;this.camera.fov=THREE.MathUtils.damp(this.camera.fov,THREE.MathUtils.lerp(41,62,vista),1.2,dt);this.camera.updateProjectionMatrix();this.scene.fog.density=THREE.MathUtils.lerp(.018,.0018,vista);this.scene.fog.color.copy(this.villageFog).lerp(this.valleyFog,vista);
     }
+    if(this.started){this.sun.position.set(this.hero.position.x-18,29,this.hero.position.z+10);this.sun.target.position.set(this.hero.position.x,0,this.hero.position.z);}
     this.landscape.update(t,this.camera,motion);
     if(this.quality==='low')this.renderer.render(this.scene,this.camera);else this.composer.render();
   }
