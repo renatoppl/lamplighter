@@ -39,3 +39,23 @@
   .playing[data-area="bridges"] .objective .progress-caption{display:inline-block;vertical-align:middle;margin:9px 0 0 10px;font-size:9px;letter-spacing:0}
   .playing[data-area="bridges"] #hint-button{display:block;margin-top:9px}
 }
+
+/* The final opening shot leaves the pair unobscured beside the title. */
+.meeting .opening-caption{left:8%;bottom:14%;text-align:left;transform:none;max-width:40%}
+.meeting .opening-caption h2{font-size:clamp(28px,3.3vw,48px)}
+@media(max-aspect-ratio:5/4){
+  .intro{top:auto;bottom:5%;left:7%;width:86%;max-width:86%;text-align:center}
+  .intro .eyebrow,.intro>p,.intro .chapter-teaser,.intro .intro-note{display:none}
+  .intro h1{font-size:clamp(37px,6.6vw,58px);margin:0 0 14px;letter-spacing:-1.2px}
+  .intro .primary{margin-top:0;padding:14px 24px}
+  .intro .replay-opening{margin:12px auto 0;display:block}
+  #game:not(.playing) .scene-caption{display:none}
+  #game:not(.playing):not(.opening) .vignette{background:linear-gradient(0deg,rgba(6,28,28,.95),rgba(6,28,28,.75) 18%,transparent 48%,transparent 85%,rgba(6,28,28,.2))}
+  .meeting .opening-caption{left:5%;bottom:14%;max-width:90%;width:90%;text-align:center}
+}
+@media(max-height:540px) and (min-aspect-ratio:5/4){
+  .intro{top:24%;left:6%}.intro h1{font-size:42px;margin:14px 0}.intro>p,.intro .chapter-teaser,.intro .intro-note{display:none}.intro .primary{margin-top:8px}
+}
+
+#game.camera-fade::after{content:'';position:absolute;inset:0;z-index:29;background:#132e2c;pointer-events:none;animation:journey-reveal .85s ease-out forwards}
+@keyframes journey-reveal{0%,18%{opacity:1}100%{opacity:0}}

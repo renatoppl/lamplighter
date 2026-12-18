@@ -1,3 +1,4 @@
+import { createReflectiveWater } from './water.js';
 import * as THREE from 'three';
 import {LAMPS,BRIDGE_RECEIVERS} from './puzzle.mjs';
 
@@ -67,8 +68,7 @@ export function buildBridgesScenery(scene){
 export class BridgeMechanisms {
   constructor(scene,glow){
     this.group=new THREE.Group();scene.add(this.group);this.spans=[];this.channels=[];this.mist=[];
-    this.water=new THREE.ShaderMaterial({uniforms:{time:{value:0}},side:THREE.DoubleSide,vertexShader:'varying vec3 p;void main(){p=position;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',fragmentShader:`varying vec3 p;uniform float time;void main(){float a=sin(p.x*1.8+sin(p.y*.7+time*.25)*.8+time*.5);float b=sin(p.y*2.4-p.x*.3-time*.4);float glint=pow(max(0.,a*b),14.);vec3 col=mix(vec3(.025,.085,.08),vec3(.07,.20,.17),.5+.5*sin(p.y*.15));gl_FragColor=vec4(col+glint*vec3(.10,.14,.10),1.);}`});
-    const water=mesh(this.group,new THREE.PlaneGeometry(130,80,1,1),this.water,0,-1.65,-68);water.rotation.x=-Math.PI/2;
+    this.waterSurface=createReflectiveWater(new THREE.PlaneGeometry(130,80));this.waterSurface.position.set(0,-1.65,-68);this.waterSurface.rotation.x=-Math.PI/2;this.group.add(this.waterSurface);this.water=this.waterSurface.material;
     for(let i=0;i<2;i++){
       const group=new THREE.Group();this.group.add(group);const color=LAMPS[BRIDGE_RECEIVERS[i]].color;
       for(let j=0;j<8;j++){box(group,0,-.09,-67.2-i*4-j*.51,3.2,.26,.47,j%3?stone:pale);}

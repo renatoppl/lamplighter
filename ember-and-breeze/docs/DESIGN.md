@@ -97,6 +97,8 @@ Review questions for playtesting: Does Space have one clear meaning? Can the pla
 
 ## Current playable milestone: Sunken Bridges
 
+Approved and preserved at **`sunken_bridge` (`580f946`)** before the next visual pass.
+
 After approving the first crossing, the user authorized the next gameplay steps. Extend only into one aqueduct courtyard, then stop for another playtest. The terraces and summit remain future work.
 
 - Follow the path beyond the forest Crown into an open basin of worn pale stone, shallow green water, ruined arches and drifting mist. The change from enclosed trees to an open ruin should feel like a new chapter.
@@ -109,3 +111,11 @@ After approving the first crossing, the user authorized the next gameplay steps.
 - Version 3 uses its own local save slot and imports version 2 progress. A completed forest checkpoint becomes a continuing journey. Partial spans and sparks already earned in flight survive reload.
 
 Playtest questions: Do the opposite crescents make the direction rule clear? Does a puff feel like Pip's own choice while remaining predictable? Is each receiver's effect on the bridge visible? Does the open basin provide a satisfying change of scenery? Is the mountain glimpse a good place to pause?
+
+## Current visual review: meet the travelling companions
+
+Keep the approved route, puzzles and two abilities. Extend the mountain descent with a seven-second approach to both friends. The title holds this intimate view; wide layouts place the title beside them, while narrow layouts place it below. The sequence uses a separate cast so a replay cannot move either gameplay actor or change saved progress. Resuming a distant checkpoint uses a short fade.
+
+The lamplighter follows the original illustration through a bent moss-green hat, botanical decoration, embroidered layered clothing, boots and a caged golden staff-light. Pip has broad curled and ribbed horns, pointed ears, warm fur, a little beard, tail and cloven hooves. Both have expressive eyes and quiet idle movement. All models remain local procedural 3D assets.
+
+Unify the stream, forest crossing and basin with slow layered ripples, muted caustics and soft shoreline detail. The basin reflects the real scene in the higher graphics setting, with a cheaper painted-water fallback. Pause here for visual feedback; do not extend the journey yet.

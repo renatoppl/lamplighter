@@ -1,3 +1,4 @@
+import { createWater } from './water.js';
 import * as THREE from 'three';
 
 // The distant valley is scenic only. The original village owns gameplay geometry.
@@ -80,10 +81,8 @@ export class Landscape {
     const p=[],uv=[],indices=[];
     for(let i=0;i<=260;i++){const z=280-i*2.2,x=this.riverX(z),width=3.1+Math.abs(z)*.007;for(let side of [-1,1]){const xx=x+side*width;p.push(xx,valleyHeight(xx,z)+.22,z);uv.push(side===-1?0:1,i*.1);}if(i<260&&(z>43||z<-41)){const k=i*2;indices.push(k,k+2,k+1,k+1,k+2,k+3);}}
     const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(p,3));g.setAttribute('uv',new THREE.Float32BufferAttribute(uv,2));g.setIndex(indices);g.computeVertexNormals();
-    this.riverMaterial=new THREE.MeshStandardMaterial({color:0x8ab9ad,roughness:.24,metalness:.34,emissive:0x365a54,emissiveIntensity:.12,side:THREE.DoubleSide});this.group.add(new THREE.Mesh(g,this.riverMaterial));
-    // Small irregular highlights follow the stream rather than forming a bright stripe.
-    const shimmer=new THREE.InstancedMesh(new THREE.PlaneGeometry(1,1),new THREE.MeshBasicMaterial({color:0xdce7c0,transparent:true,opacity:.24,depthWrite:false,side:THREE.DoubleSide}),180),o=new THREE.Object3D();
-    for(let i=0;i<180;i++){const z=-270+this.random()*530,x=this.riverX(z)+(this.random()-.5)*3;if(Math.abs(z)<45){o.scale.set(0,0,0);}else{o.scale.set(1+this.random()*4,.1+this.random()*.22,1);}o.position.set(x,valleyHeight(x,z)+.25,z);o.rotation.set(-Math.PI/2,0,this.random()*.3);o.updateMatrix();shimmer.setMatrixAt(i,o.matrix);}this.group.add(shimmer);
+    this.riverMaterial=createWater();this.group.add(new THREE.Mesh(g,this.riverMaterial));
+
   }
   buildForest(){
     const trees=[],random=this.random;let attempts=0;
@@ -122,7 +121,7 @@ export class Landscape {
     for(let i=0;i<8;i++){const geo=new THREE.BufferGeometry().setFromPoints([new THREE.Vector3(-.8,0,0),new THREE.Vector3(0,-.16,0),new THREE.Vector3(.8,0,0)]),bird=new THREE.Line(geo,new THREE.LineBasicMaterial({color:0x354e48,transparent:true,opacity:.55}));bird.position.set(-35+i*5,63+Math.sin(i)*4,-100-i*9);this.group.add(bird);this.birds.push({bird,x:bird.position.x,z:bird.position.z,phase:i});}
   }
   update(time,camera,motion=1){
-    this.sky.position.copy(camera.position);
+    this.sky.position.copy(camera.position);this.riverMaterial.uniforms.time.value=time*motion;
     this.beaconGlow.material.opacity=.55+Math.sin(time*.65)*.09*motion;
     for(const m of this.mist){m.sprite.position.x=m.x+Math.sin(time*.025+m.phase)*8*motion;}
     for(const {bird,x,z,phase} of this.birds){bird.position.x=x+Math.sin(time*.045+phase)*12*motion;bird.position.z=z+Math.cos(time*.035+phase)*6*motion;const p=bird.geometry.attributes.position;p.setY(0,Math.sin(time*2.1+phase)*.25*motion);p.setY(2,Math.sin(time*2.1+phase)*.25*motion);p.needsUpdate=true;}

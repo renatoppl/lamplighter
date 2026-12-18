@@ -17,9 +17,9 @@ function syncOpening(){
   const active=world.opening.active,p=world.opening.progress;
   $('game').classList.toggle('opening',active);$('opening-progress-fill').style.width=`${p*100}%`;
   $('pause-opening').textContent=world.opening.paused?'Continue journey':'Pause view';
-  const beat=p<.36?0:p<.8?1:2;
-  if(beat!==openingCaption){const copy=[['THE GREAT BEACON','A light beyond the valley.','And a small beginning, far below.'],['WILLOWMERE VALLEY','Through the whispering green.','The old paths are waiting.'],['CHAPTER ONE','Every journey has a first light.','Welcome to Willowmere.']][beat];$('opening-kicker').textContent=copy[0];$('opening-title').textContent=copy[1];$('opening-line').textContent=copy[2];openingCaption=beat;}
-  if(openingWasActive&&!active)(started?$('world'):$('begin')).focus();openingWasActive=active;
+  const beat=p<.27?0:p<.6?1:p<.82?2:3;$('game').classList.toggle('meeting',active&&beat===3);
+  if(beat!==openingCaption){const copy=[['THE GREAT BEACON','A light beyond the valley.','And a small beginning, far below.'],['WILLOWMERE VALLEY','Through the whispering green.','The old paths are waiting.'],['CHAPTER ONE','Every journey has a first light.','Welcome to Willowmere.'],['THE LAMPLIGHTER & PIP','A little light. A little wind.','Neither has to travel alone.']][beat];$('opening-kicker').textContent=copy[0];$('opening-title').textContent=copy[1];$('opening-line').textContent=copy[2];openingCaption=beat;}
+  if(openingWasActive&&!active){if(started)fadeToJourney();(started?$('world'):$('begin')).focus();}openingWasActive=active;
 }
 function replayOpening(){if(!world)return;closeModal();keys.clear();analog={x:0,y:0};destination=null;path=[];world.replayOpening();if(world.reducedMotion)world.opening.paused=true;openingCaption=-1;syncOpening();$('pause-opening').focus();}
 $('pause-opening').addEventListener('click',()=>{world.opening.paused=!world.opening.paused;syncOpening();});
@@ -41,8 +41,9 @@ function openModal(id){if(!started&&id==='pause-overlay')return;closeModal();pre
 function closeModal(){if(modal){$(modal).classList.add('hidden');modal=null;paused=false;if(started)$('world').focus();else previousFocus?.focus();}$('restart-confirm').classList.add('hidden');}
 async function audioToggle(force=false){try{if(music.on&&!force)music.stop();else await music.start();$('sound-off').classList.toggle('hidden',music.on);$('sound').setAttribute('aria-label',music.on?'Mute sound':'Enable sound');$('sound-note').textContent=music.on?'Sound is on':'Best with sound';}catch{say('The grove is quiet for now. Tap the sound button to try again.');}}
 function makePip(){world.pipBrain=new PipBrain(world.pip.position);}
+function fadeToJourney(){if(world.hero.position.distanceTo(world.introHero.position)>24){$('game').classList.add('camera-fade');setTimeout(()=>$('game').classList.remove('camera-fade'),900);}}
 function begin(){
-  if(started)return;started=true;world.started=true;$('game').classList.add('playing');$('intro').classList.add('leaving');$('scene-caption').classList.add('hidden');setTimeout(()=>$('intro').classList.add('hidden'),1000);
+  if(started)return;fadeToJourney();started=true;world.started=true;$('game').classList.add('playing');$('intro').classList.add('leaving');$('scene-caption').classList.add('hidden');setTimeout(()=>$('intro').classList.add('hidden'),1000);
   ['objective','location','controls','touch-controls','pip-status'].forEach(id=>$(id).classList.remove('hidden'));audioToggle(true);$('world').focus();ui();
   say(saved?'Your sparks are remembered. Pip is ready to wander.':'E kindles a nearby lamp. Space sings to Pip. Follow the three ground lines to wake the gate.',10);
 }

@@ -35,13 +35,16 @@ Progress saves locally in `willowmere-journey-v3`. Existing `willowmere-journey-
 
 ## Opening and accessibility
 
-The 21-second opening holds on the distant Great Beacon and descends into the village. Pause, continue, skip (Escape), or replay it from the title screen or pause menu. System reduced-motion preference skips the automatic flight; a requested replay starts paused. Graphic detail and gentler motion are available in the pause menu. Plain-language hints and a journal explain the rules.
+The 28-second opening holds on the distant Great Beacon, descends into the village, then settles beside the lamplighter and Pip. The title screen holds this close view so you can see their faces, clothing and horns. Separate introduction models keep saved gameplay positions intact. Pause, continue, skip (Escape), or replay it from the title screen or pause menu. System reduced-motion preference skips the automatic flight; a requested replay starts paused. Graphic detail and gentler motion are available in the pause menu. Plain-language hints and a journal explain the rules.
+
+Water uses slow world-space ripples, soft highlights and shoreline rings. The aqueduct adds distorted scene reflections in **Enchanted** detail; **Gentle on my device** avoids the extra reflection render.
 
 ## Restore points and plan
 
 - `village-prototype-v1` — `66bc04e`, original village prototype.
 - `valley-opening-v1` — `52d8750`, approved opening before gameplay changes.
 - `first-crossing-v1` — `db5317b`, approved village-to-forest gameplay with autonomous Pip.
+- `sunken_bridge` — `580f946`, approved complete Sunken Bridges milestone before the character and water improvements.
 
 For a separate comparison checkout, run `git worktree add ../lamplighter-opening valley-opening-v1` from the parent repository. This leaves current work untouched.
 
