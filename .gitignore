@@ -8,3 +8,7 @@ __pycache__/
 .env.*
 !.env.example
 .site-workflow/
+# Raw unoptimized Meshy downloads (optimized game GLBs live in ember-and-breeze/public/assets/)
+art-production-2/environment/models/
+art-production-2/village/models/
+art-production-2/temple/models/

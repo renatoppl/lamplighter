@@ -1,0 +1,46 @@
+{
+  "milestone": "milestone-1-panorama-and-forest",
+  "total_credits": 90,
+  "assets": [
+    {
+      "name": "summit-tree",
+      "tool": "image_to_3d",
+      "task_id": "01a2b315-a8c6-725a-9e5e-56027094b2e8",
+      "ai_model": "meshy-7.5",
+      "texture_model": "meshy-7",
+      "target_polycount": 18000,
+      "credits": 30,
+      "game_glb": "ember-and-breeze/public/assets/environment/summit-tree.glb"
+    },
+    {
+      "name": "pine-tall",
+      "tool": "image_to_3d",
+      "task_id": "01a2b315-aeee-7219-aa45-6095b758c40c",
+      "ai_model": "meshy-smart-topology-latest",
+      "texture_model": "meshy-7",
+      "target_polycount": 3500,
+      "credits": 20,
+      "game_glb": "ember-and-breeze/public/assets/environment/pine-tall.glb"
+    },
+    {
+      "name": "pine-snow",
+      "tool": "image_to_3d",
+      "task_id": "01a2b317-0728-7002-8ba4-7aa4444c1734",
+      "ai_model": "meshy-smart-topology-latest",
+      "texture_model": "meshy-7",
+      "target_polycount": 3500,
+      "credits": 20,
+      "game_glb": "ember-and-breeze/public/assets/environment/pine-snow.glb"
+    },
+    {
+      "name": "village-oak",
+      "tool": "image_to_3d",
+      "task_id": "01a2b313-6309-75ee-b008-1b071d4c6313",
+      "ai_model": "meshy-smart-topology-latest",
+      "texture_model": "meshy-7",
+      "target_polycount": 4500,
+      "credits": 20,
+      "game_glb": "ember-and-breeze/public/assets/environment/village-oak.glb"
+    }
+  ]
+}
