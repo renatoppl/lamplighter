@@ -1,0 +1,29 @@
+<!doctype html>
+<html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0"><title>Lamplighter — character review</title>
+<link rel="stylesheet" href="/src/character-review.css"></head>
+<body>
+  <header><a href="/" aria-label="Return to the game">✧ THE LAMPLIGHTER</a><span>LOCAL ART STUDIO · MESHY CHARACTERS</span><div class="status"><i></i> Rigged &amp; animated review</div></header>
+  <main>
+    <section class="stage" aria-label="Interactive 3D character preview">
+      <canvas id="review-canvas" aria-label="Character 3D model. Drag to orbit; scroll to zoom."></canvas>
+      <div class="stage-title"><span class="eyebrow">THE TRAVELLING COMPANIONS</span><h1>A keeper of<br><em>small lights.</em></h1><p id="stage-subtitle">Lamplighter · Meshy 7.5 rigged + separate staff</p></div>
+      <div id="load-status" role="status">Preparing the model…</div>
+      <nav class="views" aria-label="Review angle"><button data-view="front">Front</button><button class="active" data-view="three-quarter">¾ view</button><button data-view="side">Side</button><button data-view="back">Back</button><button data-view="face">Face</button><button data-view="profile">Profile</button><button data-view="hands">Hands</button></nav>
+      <div class="stage-footer"><span>DRAG TO ORBIT · SCROLL TO ZOOM</span><span id="render-stats">Loading…</span></div>
+    </section>
+    <aside>
+      <div class="panel-title"><span class="eyebrow">01 / CHARACTERS</span><h2 id="panel-heading">The lamplighter</h2><p id="panel-desc">Rigged Mixamo skeletons with game-ready animation clips, separate glowing staff prop, and Pip the Faun.</p></div>
+      <section><h3>Compare</h3><div class="segmented"><button data-model="meshy-rigged" class="active">Lamplighter (Rig)</button><button data-model="faun-rigged">Pip Faun (Rig)</button><button data-model="meshy">Meshy Static</button></div>
+      <div class="reference"><img id="reference-image" src="/review/refs/lamplighter-ref.jpg" alt="Supplied character turnaround"/><span id="reference-caption">YOUR ORIGINAL CHARACTER TURNAROUND</span></div></section>
+      <section id="anim-section"><h3>Animation &amp; rig</h3><div id="anim-buttons" class="segmented"></div>
+      <label class="check" id="staff-toggle-row" style="margin-top:12px"><input id="show-staff" type="checkbox" checked> Show glowing staff</label>
+      <label class="check" style="margin-top:8px"><input id="show-skeleton" type="checkbox"> Show Mixamo skeleton</label></section>
+      <section><h3>Light &amp; surface</h3><label class="select-row">Lighting<select id="lighting"><option value="studio">Neutral studio</option><option value="game">Game lighting</option></select></label>
+      <label class="select-row">Quality<select id="quality"><option value="high">Enchanted</option><option value="low">Gentle</option></select></label>
+      <label class="check"><input id="wireframe" type="checkbox"> Show mesh edges</label></section>
+      <section><h3>Asset check</h3><dl id="asset-stats"><dt>Preparing</dt><dd>—</dd></dl><button id="benchmark" class="benchmark">Compare rendering performance <span>↗</span></button><p id="benchmark-status" class="small">Compares Meshy Static and Lamplighter (Rig) in this same scene and viewport.</p><pre id="benchmark-report" hidden></pre></section>
+      <section class="files"><a href="/assets/characters/lamplighter.glb" download="lamplighter-game-ready.glb">Lamplighter Rigged GLB <span>↓</span></a><a href="/assets/characters/staff.glb" download="lamplighter-staff.glb">Standalone Staff GLB <span>↓</span></a><a href="/assets/characters/pip.glb" download="pip-faun-game-ready.glb">Pip Faun Rigged GLB <span>↓</span></a><a href="/review/lamplighter-meshy-v1/lamplighter.glb" download="lamplighter-meshy-static.glb">Meshy Static GLB <span>↓</span></a></section>
+      <p class="footnote">¹ RGBA plus mipmaps, estimated. ² Uncached loopback fetch plus parsing.</p><p class="footnote">Local character studio. <a href="/" style="color:#d5c79f">Return to game →</a></p>
+    </aside>
+  </main><script type="module" src="/src/character-review.js"></script>
+</body></html>

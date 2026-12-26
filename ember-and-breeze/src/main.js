@@ -50,7 +50,7 @@ function begin(){
 function action(){
   if(!started||paused||world.opening.active||near<0||pendingRelay>0)return;
   const wasOpen=state.villageOpen;if(!kindle(state,near))return;
-  world.setLamp(near,true);world.syncStory(state);music.kindle(LAMPS[near].note);world.pipBrain.think=0;
+  world.kindleLamp(near);world.setLamp(near,true);world.syncStory(state);music.kindle(LAMPS[near].note);world.pipBrain.think=0;
   if(!wasOpen&&state.villageOpen){music.success();world.burst(new THREE.Vector3(0,4,-16),0xe7f3ba,55);say('Three sparks remembered. The arch stays open. Follow the lane into the forest.',9);}
   else if(near<3)say('The gate keeps this spark, even when Pip blows the flame out.',5);
   else say(`Pip has noticed the ${LAMPS[near].name}. His spark travels away from him.`,5);
@@ -147,7 +147,7 @@ function frame(now){
 }
 async function init(){
   try{
-    await new Promise(r=>setTimeout(r,70));world=new World($('world'));world.syncStory(state,false);
+    await new Promise(r=>setTimeout(r,70));world=new World($('world'));await world.charactersReady;world.syncStory(state,false);
     if(world.collision(state.x,state.z)){state.x=0;state.z=state.area==='bridges'?-57:state.area==='forest'?-26:11;}
     world.hero.position.set(state.x,0,state.z);const px=state.x-1.4,pz=state.z+1;world.pip.position.set(world.collision(px,pz)?state.x:px,0,pz);makePip();
     world.reducedMotion=$('reduced-motion').checked;if(world.reducedMotion)world.skipOpening();syncOpening();ui();if(saved)$('begin-label').textContent='Continue your wander';

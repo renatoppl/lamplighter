@@ -10,6 +10,7 @@ import { buildBridgesScenery, BridgeMechanisms } from './bridges.js';
 import { Landscape } from './landscape.js';
 import { OpeningFlight, openingPose, portraitPose } from './opening.mjs';
 import { createCharacter, animateExpression } from './characters.js';
+import { loadRiggedCast } from './rigged-characters.js';
 import { createWater } from './water.js';
 
 const C={ground:0x526c48,grass:0x667e47,moss:0x455e3d,bark:0x4b5140,wood:0x5a5140,stone:0x9b9c79,iron:0x344e47,gold:0xe0c18a,plaster:0xc5bfa0,roof:0x3e6258,leaf:0x638566};
@@ -45,6 +46,7 @@ export class World {
     const portraitLight=new THREE.PointLight(0xffdca6,4,7,2);portraitLight.position.set(.75,2.5,12);this.introCast.add(portraitLight);
     this.buildMechanics();this.bridges=new BridgeMechanisms(this.scene,this.texture);
     this.heroLight=new THREE.PointLight(0xffdc92,7,6,2);this.heroLight.position.set(.4,2.4,.3);this.hero.add(this.heroLight);
+    this.charactersReady=loadRiggedCast(this);
     this.makeFireflies();this.resize();this.raycaster=new THREE.Raycaster();this.floor=new THREE.Plane(new THREE.Vector3(0,1,0),0);this.applyOpeningPose();
     this.marker=new THREE.Mesh(new THREE.RingGeometry(.21,.25,40),new THREE.MeshBasicMaterial({color:0xe9d899,transparent:true,opacity:0,side:THREE.DoubleSide,depthWrite:false}));this.marker.rotation.x=-Math.PI/2;this.marker.position.y=.08;this.scene.add(this.marker);
   }
@@ -205,9 +207,10 @@ export class World {
     this.smokes=[];for(const p of this.particles){const s=new THREE.Sprite(new THREE.SpriteMaterial({map:this.texture,color:0xb6c2ac,transparent:true,opacity:.04,depthWrite:false,blending:THREE.NormalBlending}));this.scene.add(s);this.smokes.push({sprite:s,...p});}
   }
   setLamp(index,lit){const lamp=this.lamps[index];lamp.lit=lit;if(lit)this.burst(new THREE.Vector3(LAMPS[index].x,3.5,LAMPS[index].z),LAMPS[index].color,24);}
+  kindleLamp(index){const lamp=LAMPS[index];if(lamp){this.hero.rotation.y=Math.atan2(lamp.x-this.hero.position.x,lamp.z-this.hero.position.z);}this.hero.userData.rig?.triggerOneShot('Kindle',{timeScale:1.25});this.hero.userData.rig?.pulseStaff(1.1);}
   burst(position,color=0xffe2a4,count=30){const pos=new Float32Array(count*3),vel=[];for(let i=0;i<count;i++){pos.set(position.toArray(),i*3);vel.push(new THREE.Vector3(between(-1,1),between(.2,1.5),between(-1,1)));}const geo=new THREE.BufferGeometry();geo.setAttribute('position',new THREE.BufferAttribute(pos,3));const points=new THREE.Points(geo,new THREE.PointsMaterial({color,size:.19,map:this.texture,transparent:true,depthWrite:false,blending:THREE.AdditiveBlending}));this.scene.add(points);this.winds.push({points,vel,life:2.3,max:2.3});}
-  blow(index){const target=new THREE.Vector3(LAMPS[index].x,3.5,LAMPS[index].z),from=this.pip.position.clone().add(new THREE.Vector3(0,1.48,0));const pos=new Float32Array(48*3),vel=[];for(let i=0;i<48;i++){const p=from.clone().lerp(target,rand()*.5);p.x+=between(-.2,.2);p.y+=between(-.2,.2);p.z+=between(-.2,.2);pos.set(p.toArray(),i*3);vel.push(target.clone().sub(from).multiplyScalar(.7).add(new THREE.Vector3(between(-.3,.3),between(-.2,.2),between(-.3,.3))));}const geo=new THREE.BufferGeometry();geo.setAttribute('position',new THREE.BufferAttribute(pos,3));const points=new THREE.Points(geo,new THREE.PointsMaterial({color:0xd9edcf,size:.18,map:this.texture,transparent:true,opacity:.8,depthWrite:false,blending:THREE.AdditiveBlending}));this.scene.add(points);this.winds.push({points,vel,life:1.3,max:1.3});this.pip.lookAt(target.x,0,target.z);this.pip.userData.blowUntil=this.time+1.2;}
-  chime(){const ring=mesh(new THREE.RingGeometry(.96,1,80),new THREE.MeshBasicMaterial({color:0xe8d7a0,transparent:true,opacity:.7,side:THREE.DoubleSide,depthWrite:false}),this.scene,this.hero.position.x,.1,this.hero.position.z);ring.rotation.x=-Math.PI/2;this.waves.push({ring,life:2.8});this.burst(this.hero.position.clone().add(new THREE.Vector3(0,1.8,0)),0xe9e0b1,18);}
+  blow(index){const target=new THREE.Vector3(LAMPS[index].x,3.5,LAMPS[index].z),from=this.pip.position.clone().add(new THREE.Vector3(0,1.48,0));const pos=new Float32Array(48*3),vel=[];for(let i=0;i<48;i++){const p=from.clone().lerp(target,rand()*.5);p.x+=between(-.2,.2);p.y+=between(-.2,.2);p.z+=between(-.2,.2);pos.set(p.toArray(),i*3);vel.push(target.clone().sub(from).multiplyScalar(.7).add(new THREE.Vector3(between(-.3,.3),between(-.2,.2),between(-.3,.3))));}const geo=new THREE.BufferGeometry();geo.setAttribute('position',new THREE.BufferAttribute(pos,3));const points=new THREE.Points(geo,new THREE.PointsMaterial({color:0xd9edcf,size:.18,map:this.texture,transparent:true,opacity:.8,depthWrite:false,blending:THREE.AdditiveBlending}));this.scene.add(points);this.winds.push({points,vel,life:1.3,max:1.3});this.pip.lookAt(target.x,0,target.z);this.pip.userData.blowUntil=this.time+1.2;if(this.pip.userData.rig&&this.pip.userData.rig.oneShot!=='Puff')this.pip.userData.rig.triggerOneShot('Puff',{timeScale:1.15});}
+  chime(){const ring=mesh(new THREE.RingGeometry(.96,1,80),new THREE.MeshBasicMaterial({color:0xe8d7a0,transparent:true,opacity:.7,side:THREE.DoubleSide,depthWrite:false}),this.scene,this.hero.position.x,.1,this.hero.position.z);ring.rotation.x=-Math.PI/2;this.waves.push({ring,life:2.8});this.burst(this.hero.position.clone().add(new THREE.Vector3(0,1.8,0)),0xe9e0b1,18);this.hero.userData.rig?.pulseStaff(1.25);}
   collision(x,z){
     if(x<-21||x>21||z>20||z<-83)return true;
     if(z<-14.8&&z>-17.6&&!this.gateOpen)return true;
@@ -245,24 +248,34 @@ export class World {
     for(let i=this.winds.length-1;i>=0;i--){const w=this.winds[i];w.life-=dt;const p=w.points.geometry.attributes.position;w.vel.forEach((v,j)=>{p.setXYZ(j,p.getX(j)+v.x*dt,p.getY(j)+v.y*dt,p.getZ(j)+v.z*dt);});p.needsUpdate=true;w.points.material.opacity=Math.max(0,w.life/w.max);if(w.life<=0){this.scene.remove(w.points);w.points.geometry.dispose();w.points.material.dispose();this.winds.splice(i,1);}}
     for(let i=this.waves.length-1;i>=0;i--){const w=this.waves[i];w.life-=dt;w.ring.scale.setScalar(1+(2.8-w.life)*6);w.ring.material.opacity=Math.max(0,w.life/4);if(w.life<=0){this.scene.remove(w.ring);w.ring.geometry.dispose();w.ring.material.dispose();this.waves.splice(i,1);}}
     this.marker.material.opacity=Math.max(0,this.marker.material.opacity-dt*.6);
-    for(const actor of [this.hero,this.pip,this.introHero,this.introPip])animateExpression(actor,t,motion,actor===this.pip&&this.pipBrain?.mode==='inhale');
-    this.introHero.userData.body.position.y=Math.sin(t*1.7)*.014*motion;
-    this.introHero.userData.cape.rotation.x=Math.sin(t*.9)*.028*motion;
-    this.introPip.userData.body.position.y=Math.sin(t*2+.5)*.023*motion;
-    this.introPip.userData.tail.rotation.y=Math.sin(t*2)*.25*motion;
-    const walk=paused?0:this.walking;this.hero.userData.body.position.y=Math.sin(t*10)*.055*walk;this.hero.userData.legs.forEach((l,i)=>l.rotation.x=Math.sin(t*10+i*Math.PI)*.5*walk);this.hero.userData.cape.rotation.x=Math.sin(t*3)*.035*motion+walk*.08;this.hero.userData.staff.rotation.z=-.08+Math.sin(t*4)*.025*motion;
+    for(const actor of [this.hero,this.pip,this.introHero,this.introPip])if(!actor.userData.rig)animateExpression(actor,t,motion,actor===this.pip&&this.pipBrain?.mode==='inhale');
+    if(this.introHero.userData.rig){this.introHero.userData.rig.update(dt,t,{walking:0,reducedMotion:this.reducedMotion,paused});}
+    else{this.introHero.userData.body.position.y=Math.sin(t*1.7)*.014*motion;this.introHero.userData.cape.rotation.x=Math.sin(t*.9)*.028*motion;}
+    if(this.introPip.userData.rig){this.introPip.userData.rig.update(dt,t,{walking:0,reducedMotion:this.reducedMotion,paused});}
+    else{this.introPip.userData.body.position.y=Math.sin(t*2+.5)*.023*motion;this.introPip.userData.tail.rotation.y=Math.sin(t*2)*.25*motion;}
+    const walk=paused?0:this.walking;
+    if(this.hero.userData.rig){this.hero.userData.rig.update(dt,t,{walking:walk,reducedMotion:this.reducedMotion,paused});}
+    else{this.hero.userData.body.position.y=Math.sin(t*10)*.055*walk;this.hero.userData.legs.forEach((l,i)=>l.rotation.x=Math.sin(t*10+i*Math.PI)*.5*walk);this.hero.userData.cape.rotation.x=Math.sin(t*3)*.035*motion+walk*.08;this.hero.userData.staff.rotation.z=-.08+Math.sin(t*4)*.025*motion;}
     if(this.pipBrain){
       const brain=this.pipBrain,moving=!paused&&!this.opening.active&&brain.walking;
-      this.pip.rotation.y=brain.facing;this.pip.userData.body.position.y=moving?Math.abs(Math.sin(t*8))*.1:Math.sin(t*2)*.025*motion;
-      this.pip.userData.body.scale.setScalar(brain.mode==='inhale'?1+.08*(1-brain.timer/1.5):1);
-      this.pip.userData.legs.forEach((l,i)=>l.rotation.x=moving?Math.sin(t*9+i*Math.PI)*.5:0);
+      this.pip.rotation.y=brain.facing;
+      if(this.pip.userData.rig){
+        if(brain.mode==='inhale'&&this.pip.userData.lastPipMode!=='inhale'){this.pip.userData.rig.triggerOneShot('Puff',{timeScale:1.0});}
+        this.pip.userData.lastPipMode=brain.mode;
+        this.pip.userData.rig.update(dt,t,{walking:moving?1:0,reducedMotion:this.reducedMotion,paused});
+      }else{
+        this.pip.userData.body.position.y=moving?Math.abs(Math.sin(t*8))*.1:Math.sin(t*2)*.025*motion;
+        this.pip.userData.body.scale.setScalar(brain.mode==='inhale'?1+.08*(1-brain.timer/1.5):1);
+        this.pip.userData.legs.forEach((l,i)=>l.rotation.x=moving?Math.sin(t*9+i*Math.PI)*.5:0);
+        this.pip.userData.tail.rotation.y=Math.sin(t*4)*.3*motion;
+      }
       const target=brain.target>=0?LAMPS[brain.target]:null;
       this.pipIntent.visible=!!target;this.pipMotes.visible=!!target;
       if(target){this.pipIntent.position.set(target.x,.13,target.z);this.pipIntent.scale.setScalar(1+Math.sin(t*3)*.08);const pos=this.pipMotes.geometry.attributes.position;for(let i=0;i<9;i++){const f=((i/9+t*.35)%1);pos.setXYZ(i,THREE.MathUtils.lerp(this.pip.position.x,target.x,f),1+Math.sin(f*Math.PI)*1.2,THREE.MathUtils.lerp(this.pip.position.z,target.z,f));}pos.needsUpdate=true;}
     }
     for(const {door,side} of this.gateDoors)door.rotation.y=THREE.MathUtils.lerp(door.rotation.y,this.gateOpen?side*1.5:0,Math.min(1,dt*2));
     for(let i=this.sparkTravels.length-1;i>=0;i--){const s=this.sparkTravels[i];s.elapsed+=dt;s.sprite.position.copy(s.curve.getPoint(Math.min(1,s.elapsed/s.duration)));if(s.elapsed>=s.duration){this.burst(s.sprite.position,0xe8ebbc,12);s.sprite.removeFromParent();s.sprite.material.dispose();this.sparkTravels.splice(i,1);}}
-    this.pip.userData.tail.rotation.y=Math.sin(t*4)*.3*motion;this.hero.position.y=this.elevation(this.hero.position.x,this.hero.position.z);this.pip.position.y=this.elevation(this.pip.position.x,this.pip.position.z);
+    this.hero.position.y=this.elevation(this.hero.position.x,this.hero.position.z);this.pip.position.y=this.elevation(this.pip.position.x,this.pip.position.z);
     if(this.opening.active){if(!paused)this.opening.advance(dt);this.applyOpeningPose();}
     else{
     this.angle=THREE.MathUtils.lerp(this.angle,this.goalAngle,Math.min(1,dt*3));let desired,look;

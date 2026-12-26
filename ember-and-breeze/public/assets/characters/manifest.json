@@ -1,0 +1,21 @@
+{
+  "lamplighterRigged": {
+    "glbBytes": 10157564,
+    "staffBytes": 1972792,
+    "clips": [
+      "Idle",
+      "Walking",
+      "Running",
+      "Kindle"
+    ]
+  },
+  "faunRigged": {
+    "glbBytes": 11517252,
+    "clips": [
+      "Idle",
+      "Walking",
+      "Running",
+      "Puff"
+    ]
+  }
+}

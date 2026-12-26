@@ -1,0 +1,51 @@
+{
+  "experiment": "faun-rigged-v1",
+  "character_model": {
+    "tool": "multi_image_to_3d",
+    "task_id": "01a2a92e-5651-7107-a20f-556d48507762",
+    "ai_model": "meshy-7.5",
+    "texture_model": "meshy-7",
+    "pose_mode": "t-pose",
+    "target_polycount": 25000,
+    "topology": "triangle",
+    "enable_pbr": true,
+    "credits": 30
+  },
+  "rig_check": {
+    "task_id": "01a2a936-d8c8-72a9-a814-a8f9a9566965",
+    "result": "riggable=true, biped",
+    "credits": 1
+  },
+  "rigging": {
+    "task_id": "01a2a93c-fb2a-734a-87e5-52730f921e5d",
+    "skeleton_template": "mixamo",
+    "include_fingers": true,
+    "included_animations": ["Walking", "Running"],
+    "credits": 5
+  },
+  "extra_animations": [
+    {
+      "name": "Idle",
+      "tool": "animate_model",
+      "action_id": 0,
+      "task_id": "01a2a93e-9506-7798-bd0e-b4067764875e",
+      "credits": 3
+    },
+    {
+      "name": "Puff (motion)",
+      "tool": "text_to_motion",
+      "mode": "prime",
+      "duration": 3.5,
+      "task_id": "01a2a93c-fe8e-7204-a0a4-aab3183285f7",
+      "credits": 10
+    },
+    {
+      "name": "Puff (applied)",
+      "tool": "animate_model",
+      "task_id": "01a2a93e-970f-7040-8cdb-1cdf1052c158",
+      "credits": 3
+    }
+  ],
+  "total_credits": 52,
+  "packed_glb": "art-production-2/faun-rigged-v1/faun-game-ready.glb"
+}

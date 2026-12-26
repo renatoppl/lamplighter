@@ -1,0 +1,11 @@
+{
+  "stage": "Meshy 7.5 multi-view pass 01",
+  "taskId": "01a2a59b-4534-7634-bee3-7c969d43d1c5",
+  "triangles": 30000,
+  "materials": 1,
+  "glbBytes": 9476116,
+  "notes": [
+    "Generated from cropped 3-view turnaround via Meshy multi_image_to_3d (meshy-7.5 + meshy-7 2K PBR).",
+    "Static visual review; gameplay unchanged."
+  ]
+}

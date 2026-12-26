@@ -1,0 +1,18 @@
+{
+  "experiment": "lamplighter-multiview-v1",
+  "tool": "multi_image_to_3d",
+  "task_id": "01a2a59b-4534-7634-bee3-7c969d43d1c5",
+  "request_id": "7f3c9b42-6e1a-4d85-9a2e-3b8f1c74e509",
+  "ai_model": "meshy-7.5",
+  "texture_model": "meshy-7",
+  "enable_pbr": true,
+  "should_remesh": true,
+  "target_polycount": 30000,
+  "agreed_credits": 30,
+  "inputs": [
+    "art-production-2/inputs/lamplighter-front.png",
+    "art-production-2/inputs/lamplighter-side.png",
+    "art-production-2/inputs/lamplighter-back.png"
+  ],
+  "output_glb": "art-production-2/lamplighter-multiview-v1/lamplighter.glb"
+}
