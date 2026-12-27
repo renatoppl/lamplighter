@@ -1,0 +1,50 @@
+{
+  "milestone": "milestone-2-storybook-willowmere",
+  "total_credits": 100,
+  "assets": [
+    {
+      "name": "cottage-tall",
+      "tool": "image_to_3d",
+      "task_id": "01a2b35c-1305-70e7-ae45-6322a507edd0",
+      "ai_model": "meshy-7.5",
+      "texture_model": "meshy-7",
+      "target_polycount": 16000,
+      "credits": 30,
+      "source": "art/house1.png",
+      "game_glb": "ember-and-breeze/public/assets/village/cottage-tall.glb"
+    },
+    {
+      "name": "cottage-cozy",
+      "tool": "image_to_3d",
+      "task_id": "01a2b35b-1113-724e-a05b-9939cd23a62c",
+      "ai_model": "meshy-7.5",
+      "texture_model": "meshy-7",
+      "target_polycount": 14000,
+      "credits": 30,
+      "source": "art/house2.png",
+      "game_glb": "ember-and-breeze/public/assets/village/cottage-cozy.glb"
+    },
+    {
+      "name": "village-lamp",
+      "tool": "image_to_3d",
+      "task_id": "01a2b35c-202d-73f5-8d31-a7715b3e828d",
+      "ai_model": "meshy-smart-topology-latest",
+      "texture_model": "meshy-7",
+      "target_polycount": 6000,
+      "credits": 20,
+      "source": "art-production-2/village/inputs/village-lamp-ref.png",
+      "game_glb": "ember-and-breeze/public/assets/village/village-lamp.glb"
+    },
+    {
+      "name": "stone-bridge",
+      "tool": "image_to_3d",
+      "task_id": "01a2b361-0c7e-723b-913f-310977c03c74",
+      "ai_model": "meshy-smart-topology-latest",
+      "texture_model": "meshy-7",
+      "target_polycount": 8000,
+      "credits": 20,
+      "source": "art-production-2/village/inputs/stone-bridge-ref.png",
+      "game_glb": "ember-and-breeze/public/assets/village/stone-bridge.glb"
+    }
+  ]
+}

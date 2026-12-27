@@ -206,13 +206,15 @@ class RiggedActorController {
   }
 }
 
+const BASE = import.meta.env?.BASE_URL ?? './';
+
 export async function loadRiggedCast(world) {
   const loader = new GLTFLoader();
   try {
     const [llGltf, staffGltf, pipGltf] = await Promise.all([
-      loader.loadAsync('/assets/characters/lamplighter.glb'),
-      loader.loadAsync('/assets/characters/staff.glb'),
-      loader.loadAsync('/assets/characters/pip.glb'),
+      loader.loadAsync(`${BASE}assets/characters/lamplighter.glb`),
+      loader.loadAsync(`${BASE}assets/characters/staff.glb`),
+      loader.loadAsync(`${BASE}assets/characters/pip.glb`),
     ]);
 
     const llOpts = {

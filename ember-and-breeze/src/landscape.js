@@ -629,7 +629,7 @@ export class Landscape {
     ];
     for (const [x, z, s] of heroOaks) {
       const y = valleyHeight(x, z);
-      this.oakSlots.push({ x, y: y - 0.4, z, s, rot: random() * 6.28, tint: random() });
+      this.oakSlots.push({ x, y: y - 0.4, z, s, rot: (random() - 0.5) * 0.42, tint: random() });
     }
 
     // 2. Hero framing Meshy alpine pines around Willowmere perimeter (replacing old cartoon bubble ring!)
@@ -890,13 +890,14 @@ export class Landscape {
   async loadEnvironmentAssets(glow) {
     // Skip GLB network loading in Node unit tests where window/fetch of local assets isn't available
     if (typeof window === 'undefined') return false;
+    const base = import.meta.env?.BASE_URL ?? './';
     const loader = new GLTFLoader();
     try {
       const [summitGltf, pineTallGltf, pineSnowGltf, oakGltf] = await Promise.all([
-        loader.loadAsync('/assets/environment/summit-tree.glb'),
-        loader.loadAsync('/assets/environment/pine-tall.glb'),
-        loader.loadAsync('/assets/environment/pine-snow.glb'),
-        loader.loadAsync('/assets/environment/village-oak.glb'),
+        loader.loadAsync(`${base}assets/environment/summit-tree.glb`),
+        loader.loadAsync(`${base}assets/environment/pine-tall.glb`),
+        loader.loadAsync(`${base}assets/environment/pine-snow.glb`),
+        loader.loadAsync(`${base}assets/environment/village-oak.glb`),
       ]);
 
       // 1. Mount hero Great Summit Lantern Tree rooted cleanly in the summit snow-rock knoll (36u tall x ~56u wide)
@@ -953,7 +954,7 @@ export class Landscape {
         tintPalette: [0xdce6f2, 0xcfdced, 0xe8eff8],
       });
       mountInstanced(oakGltf.scene, this.oakSlots, {
-        zScale: 1.45,
+        zScale: 0.92,
         tintPalette: [0xd0dec8, 0xc2d4bc, 0xdce4ce],
       });
 

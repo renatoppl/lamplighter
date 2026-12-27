@@ -18,8 +18,12 @@
 .opening-buttons kbd{margin-left:10px;font-size:9px}
 .opening-progress{position:absolute;bottom:5.2%;height:1px;left:5%;right:5%;background:#d5d7b518}
 #opening-progress-fill{height:100%;display:block;width:0;background:#dace9b8f}
-.replay-opening{display:block;border:0;background:transparent;padding:0;margin:20px 0 0;color:#c5ceb6;font-size:12px;letter-spacing:.3px}
-.replay-opening:hover{color:#fff0c5}.pause-modal .replay-opening{margin:0 auto 26px}
+.intro-links{display:flex;flex-wrap:wrap;align-items:center;gap:14px 24px;margin:20px 0 0}
+.replay-opening{display:block;border:0;background:transparent;padding:0;margin:0;color:#c5ceb6;font-size:12px;letter-spacing:.3px}
+.replay-opening:hover{color:#fff0c5}.pause-modal .replay-opening{margin:0 auto 14px}
+.studio-link{display:inline-block;color:#d9c896;text-decoration:none;font-size:12px;letter-spacing:.3px;transition:color .2s}
+.studio-link:hover{color:#fff0c5;text-decoration:underline;text-underline-offset:4px}
+.pause-studio-link{display:block;margin:0 auto 24px}
 @media(max-width:700px){.opening-caption{left:7%;bottom:20%;right:7%}.opening-caption>p{font-size:10px}.opening-caption>span{font-size:12px;line-height:1.7}.opening-buttons{left:7%;right:auto;bottom:9%}.opening-buttons button{font-size:12px;padding:10px 13px}.opening-buttons kbd{display:none}.cinema-bar{height:3.5%}.opening-progress{bottom:3.5%}.intro .chapter-teaser{margin-top:27px}}
 
 .pip-status{position:absolute;right:40px;top:125px;width:225px;color:#dbe3cb;text-shadow:0 2px 12px #12322b;pointer-events:none}.pip-name{font-size:9px;letter-spacing:2px;color:#daca9c}.pip-status p{font:18px/1.4 'Cormorant Garamond',Georgia,serif;margin-top:10px}.breath-track{height:2px;margin-top:12px;background:#d8dfb81a}.breath-track span{display:block;width:0;height:100%;background:#d6e3ba}.objective .progress-caption{font-size:10px;letter-spacing:.4px;margin-top:9px;color:#dddbb6}.opening #pip-status{visibility:hidden;opacity:0}.interact button{min-width:100px;padding:5px}.interact button:disabled{opacity:.65}.controls>div:last-of-type{display:flex}
@@ -48,7 +52,8 @@
   .intro .eyebrow,.intro>p,.intro .chapter-teaser,.intro .intro-note{display:none}
   .intro h1{font-size:clamp(37px,6.6vw,58px);margin:0 0 14px;letter-spacing:-1.2px}
   .intro .primary{margin-top:0;padding:14px 24px}
-  .intro .replay-opening{margin:12px auto 0;display:block}
+  .intro .intro-links{justify-content:center;margin:12px auto 0;gap:10px 18px}
+  .intro .replay-opening{margin:0;display:inline-block}
   #game:not(.playing) .scene-caption{display:none}
   #game:not(.playing):not(.opening) .vignette{background:linear-gradient(0deg,rgba(6,28,28,.95),rgba(6,28,28,.75) 18%,transparent 48%,transparent 85%,rgba(6,28,28,.2))}
   .meeting .opening-caption{left:5%;bottom:14%;max-width:90%;width:90%;text-align:center}

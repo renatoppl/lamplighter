@@ -147,7 +147,7 @@ function frame(now){
 }
 async function init(){
   try{
-    await new Promise(r=>setTimeout(r,70));world=new World($('world'));await Promise.all([world.charactersReady,world.landscape.assetsReady]);world.syncStory(state,false);
+    await new Promise(r=>setTimeout(r,70));world=new World($('world'));await Promise.all([world.charactersReady,world.landscape.assetsReady,world.villageReady]);world.syncStory(state,false);
     if(world.collision(state.x,state.z)){state.x=0;state.z=state.area==='bridges'?-57:state.area==='forest'?-26:11;}
     world.hero.position.set(state.x,0,state.z);const px=state.x-1.4,pz=state.z+1;world.pip.position.set(world.collision(px,pz)?state.x:px,0,pz);makePip();
     world.reducedMotion=$('reduced-motion').checked;if(world.reducedMotion)world.skipOpening();syncOpening();ui();if(saved)$('begin-label').textContent='Continue your wander';

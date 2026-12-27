@@ -24,6 +24,21 @@ const key=new THREE.DirectionalLight(0xffead2,.45);key.position.set(-3,6,5);key.
 const fill=new THREE.DirectionalLight(0xa8c3da,.9);fill.position.set(3,2,4);scene.add(fill);
 const rim=new THREE.DirectionalLight(0xf3e6c8,1.5);rim.position.set(1,4,-3);scene.add(rim);
 
+const BASE=import.meta.env?.BASE_URL??'./';
+const assetUrl=p=>`${BASE}${p.replace(/^\/+/,'')}`;
+
+const WORLD_ASSETS={
+  'cottage-tall':{label:'Tall Cottage',eyebrow:'02 / WILLOWMERE VILLAGE',path:'assets/village/cottage-tall.glb',targetHeight:3.1,subtitle:'Willowmere · Meshy two-story timber cottage'},
+  'cottage-cozy':{label:'Cozy Cottage',eyebrow:'02 / WILLOWMERE VILLAGE',path:'assets/village/cottage-cozy.glb',targetHeight:2.6,subtitle:'Willowmere · Meshy thatched stone cottage'},
+  'village-lamp':{label:'Village Lamp',eyebrow:'02 / WILLOWMERE VILLAGE',path:'assets/village/village-lamp.glb',targetHeight:3.0,subtitle:'Willowmere · Meshy forged-iron lantern post'},
+  'stone-bridge':{label:'Stone Bridge',eyebrow:'02 / WILLOWMERE VILLAGE',path:'assets/village/stone-bridge.glb',targetHeight:1.6,subtitle:'Willowmere · Meshy mossy stone arch bridge'},
+  'summit-tree':{label:'Summit Tree',eyebrow:'03 / ENVIRONMENT',path:'assets/environment/summit-tree.glb',targetHeight:3.1,subtitle:'Great Beacon · Meshy summit lantern tree'},
+  'village-oak':{label:'Village Oak',eyebrow:'03 / ENVIRONMENT',path:'assets/environment/village-oak.glb',targetHeight:3.1,subtitle:'Willowmere · Meshy storybook oak tree'},
+  'pine-tall':{label:'Alpine Pine',eyebrow:'03 / ENVIRONMENT',path:'assets/environment/pine-tall.glb',targetHeight:3.2,subtitle:'Whispering Forest · Meshy alpine pine'},
+  'pine-snow':{label:'Snow Pine',eyebrow:'03 / ENVIRONMENT',path:'assets/environment/pine-snow.glb',targetHeight:3.2,subtitle:'Alpine Valley · Meshy snow-dusted pine'},
+};
+const worldAssetCache={};
+
 const loader=new GLTFLoader();
 let riggedLamplighter,riggedFaun,staffRigGroup,staffFlameSprite,staffLight;
 let lamplighterMixer,faunMixer,lamplighterActions={},faunActions={},lamplighterActiveClip='Idle',faunActiveClip='Idle';
@@ -38,13 +53,16 @@ const views={front:[0,1.72,7.2], 'three-quarter':[3.5,2.4,6.5], side:[7.2,1.9,0]
 let currentView='three-quarter';
 
 function updateReference(){
-  const reference=$('reference-image'), caption=$('reference-caption');
+  const box=$('reference-box'), reference=$('reference-image'), caption=$('reference-caption');
+  const isWorld=Boolean(WORLD_ASSETS[active]);
+  if(box)box.hidden=isWorld;
+  if(isWorld)return;
   if(active==='faun-rigged'){
-    reference.src='/review/refs/faun-ref.jpg';
+    reference.src=assetUrl('review/refs/faun-ref.jpg');
     reference.alt='Supplied Pip the Faun reference: front, side and back';
     caption.textContent='YOUR ORIGINAL FAUN TURNAROUND';
   }else{
-    reference.src='/review/refs/lamplighter-ref.jpg';
+    reference.src=assetUrl('review/refs/lamplighter-ref.jpg');
     reference.alt='Supplied lamplighter reference: front, side and back';
     caption.textContent='YOUR ORIGINAL CHARACTER TURNAROUND';
   }
@@ -53,13 +71,16 @@ function updateReference(){
 function setView(view){
   currentView=view;
   const isFaun=active==='faun-rigged';
+  const isWorld=Boolean(WORLD_ASSETS[active]);
   const face=view==='face'||view==='profile';
   canvas.parentElement.classList.toggle('close-view',face||view==='hands');
   const pos=[...views[view]];
-  const targetY=isFaun?(face?1.86:1.18):(face?2.52:1.55);
+  const targetY=isWorld?1.45:isFaun?(face?1.86:1.18):(face?2.52:1.55);
   if(isFaun){
     if(face){pos[1]=1.88;pos[2]=view==='face'?1.95:pos[2];}
     else{pos[0]*=.82;pos[1]*=.78;pos[2]*=.82;}
+  }else if(isWorld&&!face){
+    pos[0]*=1.08;pos[1]*=1.05;pos[2]*=1.08;
   }
   camera.position.set(...pos);
   orbit.target.set(0,targetY,0);
@@ -91,6 +112,7 @@ function stats(root){
 function rootFor(name){
   if(name==='meshy-rigged')return riggedLamplighter;
   if(name==='faun-rigged')return riggedFaun;
+  if(WORLD_ASSETS[name])return worldAssetCache[name]?.group||null;
   return meshyModel;
 }
 
@@ -139,15 +161,65 @@ function updateSkeletonVisibility(){
   if(faunSkeletonHelper)faunSkeletonHelper.visible=show&&active==='faun-rigged';
 }
 
-function setModel(name){
+async function ensureWorldAsset(name){
+  if(worldAssetCache[name])return worldAssetCache[name];
+  const spec=WORLD_ASSETS[name];
+  const status=$('load-status');
+  status.textContent=`Loading ${spec.label}…`;
+  status.classList.remove('loaded');
+  const t0=performance.now();
+  const url=assetUrl(spec.path);
+  const res=await fetch(url,{cache:'no-store'});
+  if(!res.ok)throw new Error(`${spec.label} HTTP ${res.status}`);
+  const buf=await res.arrayBuffer();
+  const dir=url.slice(0,url.lastIndexOf('/')+1);
+  const gltf=await loader.parseAsync(buf,dir);
+  const group=new THREE.Group();
+  const model=gltf.scene;
+  prepShadows(model);
+  const box=new THREE.Box3().setFromObject(model);
+  const size=new THREE.Vector3(), center=new THREE.Vector3();
+  box.getSize(size);box.getCenter(center);
+  const scale=spec.targetHeight/Math.max(size.y,.001);
+  model.scale.setScalar(scale);
+  model.position.set(-center.x*scale,-box.min.y*scale,-center.z*scale);
+  if($('wireframe').checked){
+    model.traverse(o=>{if(o.isMesh&&!o.userData.helper)for(const m of(Array.isArray(o.material)?o.material:[o.material]))m.wireframe=true;});
+  }
+  group.add(model);
+  group.visible=false;
+  scene.add(group);
+  const entry={group,bytes:buf.byteLength,loadMs:performance.now()-t0};
+  worldAssetCache[name]=entry;
+  status.classList.add('loaded');
+  return entry;
+}
+
+async function setModel(name){
   active=name;
   for(const [k,obj] of [['meshy-rigged',riggedLamplighter],['faun-rigged',riggedFaun],['meshy',meshyModel]]){
     if(obj)obj.visible=k===name;
   }
+  for(const [k,entry] of Object.entries(worldAssetCache)){
+    entry.group.visible=k===name;
+  }
+  if(WORLD_ASSETS[name]){
+    try{
+      const entry=await ensureWorldAsset(name);
+      if(active!==name)return;
+      entry.group.visible=true;
+    }catch(error){
+      $('load-status').textContent=`Could not load ${WORLD_ASSETS[name].label}.`;
+      console.error(error);
+      return;
+    }
+  }
   if(staffRigGroup)staffRigGroup.visible=(name==='meshy-rigged')&&$('show-staff').checked;
   document.querySelectorAll('[data-model]').forEach(b=>b.classList.toggle('active',b.dataset.model===name));
-  $('panel-heading').textContent=name==='faun-rigged'?'Pip the Faun':'The lamplighter';
-  $('stage-subtitle').textContent=name==='faun-rigged'?'Pip the Faun · Meshy 7.5 rigged + Puff animation':name==='meshy-rigged'?'Lamplighter · Meshy 7.5 rigged + separate staff':'Lamplighter · Meshy 7.5 static multi-view';
+  const worldSpec=WORLD_ASSETS[name];
+  if($('panel-eyebrow'))$('panel-eyebrow').textContent=worldSpec?worldSpec.eyebrow:'01 / CHARACTERS';
+  $('panel-heading').textContent=worldSpec?worldSpec.label:name==='faun-rigged'?'Pip the Faun':'The lamplighter';
+  $('stage-subtitle').textContent=worldSpec?worldSpec.subtitle:name==='faun-rigged'?'Pip the Faun · Meshy 7.5 rigged + Puff animation':name==='meshy-rigged'?'Lamplighter · Meshy 7.5 rigged + separate staff':'Lamplighter · Meshy 7.5 static multi-view';
   updateSkeletonVisibility();
   renderAnimButtons();
   setView(currentView);
@@ -157,6 +229,7 @@ function setModel(name){
 function updateStats(){
   if(loading)return;
   const root=rootFor(active);
+  if(!root)return;
   const s=stats(root);
   let bytesLabel='—', msLabel='—';
   if(active==='meshy-rigged'){
@@ -169,6 +242,9 @@ function updateStats(){
   }else if(active==='meshy'){
     bytesLabel=(meshyManifest.glbBytes/1048576).toFixed(2)+' MiB';
     msLabel=Math.round(meshyLoadMs)+' ms';
+  }else if(worldAssetCache[active]){
+    bytesLabel=(worldAssetCache[active].bytes/1048576).toFixed(2)+' MiB';
+    msLabel=Math.round(worldAssetCache[active].loadMs)+' ms';
   }
   $('asset-stats').innerHTML=`<dt>Triangles</dt><dd>${s.triangles.toLocaleString()}</dd><dt>Material slots</dt><dd>${s.materials}</dd><dt>Model draw batches</dt><dd>${s.meshes}</dd><dt>GLB size</dt><dd>${bytesLabel}</dd><dt>Estimated textures¹</dt><dd>${s.estimatedTextureMiB} MiB</dd><dt>GLB fetch + parse²</dt><dd>${msLabel}</dd>`;
 }
@@ -190,7 +266,7 @@ $('lighting').onchange=e=>setLighting(e.target.value);
 $('quality').onchange=e=>{quality=e.target.value;renderer.setPixelRatio(quality==='low'?1:Math.min(devicePixelRatio,1.6));renderer.shadowMap.enabled=quality!=='low';resize();};
 $('show-staff').onchange=()=>{if(staffRigGroup)staffRigGroup.visible=(active==='meshy-rigged')&&$('show-staff').checked;updateStats();};
 $('show-skeleton').onchange=updateSkeletonVisibility;
-$('wireframe').onchange=e=>{for(const root of [riggedLamplighter,riggedFaun,meshyModel])root?.traverse(o=>{if(o.isMesh&&!o.userData.helper)for(const m of(Array.isArray(o.material)?o.material:[o.material]))m.wireframe=e.target.checked;});};
+$('wireframe').onchange=e=>{for(const root of [riggedLamplighter,riggedFaun,meshyModel,...Object.values(worldAssetCache).map(v=>v.group)])root?.traverse(o=>{if(o.isMesh&&!o.userData.helper)for(const m of(Array.isArray(o.material)?o.material:[o.material]))m.wireframe=e.target.checked;});};
 
 function prepShadows(root){
   root.traverse(o=>{if(o.isMesh){o.castShadow=true;o.receiveShadow=true;o.frustumCulled=false;for(const m of(Array.isArray(o.material)?o.material:[o.material]))m.shadowSide=THREE.FrontSide;}});
@@ -224,21 +300,21 @@ try{
   const glowTex=prototypeGlow();
   const rStart=performance.now();
   const [rMeta, llBuf, stBuf, fnBuf, mBuf, mMeta]=await Promise.all([
-    fetch('/assets/characters/manifest.json',{cache:'no-store'}).then(r=>r.json()),
-    fetch('/assets/characters/lamplighter.glb',{cache:'no-store'}).then(r=>{if(!r.ok)throw new Error('Rigged Lamplighter HTTP '+r.status);return r.arrayBuffer();}),
-    fetch('/assets/characters/staff.glb',{cache:'no-store'}).then(r=>{if(!r.ok)throw new Error('Staff HTTP '+r.status);return r.arrayBuffer();}),
-    fetch('/assets/characters/pip.glb',{cache:'no-store'}).then(r=>{if(!r.ok)throw new Error('Rigged Faun HTTP '+r.status);return r.arrayBuffer();}),
-    fetch('/review/lamplighter-meshy-v1/lamplighter.glb',{cache:'no-store'}).then(r=>{if(!r.ok)throw new Error('Meshy Static HTTP '+r.status);return r.arrayBuffer();}),
-    fetch('/review/lamplighter-meshy-v1/manifest.json',{cache:'no-store'}).then(r=>r.json()),
+    fetch(assetUrl('assets/characters/manifest.json'),{cache:'no-store'}).then(r=>r.json()),
+    fetch(assetUrl('assets/characters/lamplighter.glb'),{cache:'no-store'}).then(r=>{if(!r.ok)throw new Error('Rigged Lamplighter HTTP '+r.status);return r.arrayBuffer();}),
+    fetch(assetUrl('assets/characters/staff.glb'),{cache:'no-store'}).then(r=>{if(!r.ok)throw new Error('Staff HTTP '+r.status);return r.arrayBuffer();}),
+    fetch(assetUrl('assets/characters/pip.glb'),{cache:'no-store'}).then(r=>{if(!r.ok)throw new Error('Rigged Faun HTTP '+r.status);return r.arrayBuffer();}),
+    fetch(assetUrl('review/lamplighter-meshy-v1/lamplighter.glb'),{cache:'no-store'}).then(r=>{if(!r.ok)throw new Error('Meshy Static HTTP '+r.status);return r.arrayBuffer();}),
+    fetch(assetUrl('review/lamplighter-meshy-v1/manifest.json'),{cache:'no-store'}).then(r=>r.json()),
   ]);
   riggedManifest=rMeta;
   meshyManifest=mMeta;
   const parseStart=performance.now();
   const [llGltf, stGltf, fnGltf, mGltf]=await Promise.all([
-    loader.parseAsync(llBuf,'/assets/characters/'),
-    loader.parseAsync(stBuf,'/assets/characters/'),
-    loader.parseAsync(fnBuf,'/assets/characters/'),
-    loader.parseAsync(mBuf,'/review/lamplighter-meshy-v1/'),
+    loader.parseAsync(llBuf,assetUrl('assets/characters/')),
+    loader.parseAsync(stBuf,assetUrl('assets/characters/')),
+    loader.parseAsync(fnBuf,assetUrl('assets/characters/')),
+    loader.parseAsync(mBuf,assetUrl('review/lamplighter-meshy-v1/')),
   ]);
   riggedLamplighterLoadMs=riggedFaunLoadMs=meshyLoadMs=performance.now()-rStart;
 
