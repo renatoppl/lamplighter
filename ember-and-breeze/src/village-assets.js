@@ -65,7 +65,7 @@ export function createVillageGroundTextures() {
     ctx.fill();
   };
   for (const [cx, cz, cr] of [
-    [-8.7, -13.7, 5.2], [8.8, -13.4, 5.4], [16, -5.7, 5.2], [16.6, 7, 4.4], [-18, -7, 4.4], [0, 0, 3.2],
+    [-8.7, -13.7, 5.2], [8.8, -13.4, 5.4], [16, -5.7, 5.2], [16.6, 7, 4.4], [-18.8, 7.6, 4.4], [-21.2, -9.6, 8.2], [0, 0, 3.2],
   ]) {
     drawAO(cx, cz, cr, 0.38);
   }
@@ -100,7 +100,20 @@ export function createVillageGroundTextures() {
   // North-south main village lane (z: -17.5..18)
   strokeRoadbed(c => { c.beginPath(); c.moveTo(wx(0), wz(-17.5)); c.lineTo(wx(0), wz(17.5)); }, 3.3);
   // East-west bridge lane (x: -18..17.5, z: 1.4)
-  strokeRoadbed(c => { c.beginPath(); c.moveTo(wx(-18), wz(1.4)); c.lineTo(wx(17.5), wz(1.4)); }, 2.7);
+  strokeRoadbed(c => { c.beginPath(); c.moveTo(wx(-18.5), wz(1.4)); c.lineTo(wx(17.5), wz(1.4)); }, 2.7);
+  // Curved mossy cobblestone forecourt branching from the west bridge bank up to the Ruined Gothic Temple portal
+  strokeRoadbed(c => {
+    c.beginPath();
+    c.moveTo(wx(-15.0), wz(1.4));
+    c.quadraticCurveTo(wx(-16.2), wz(-1.6), wx(-16.2), wz(-5.6));
+  }, 3.1);
+  // Circular stone apron right outside the Gothic Temple steps
+  ctx.save();
+  ctx.fillStyle = '#5c5b49';
+  ctx.beginPath();
+  ctx.arc(wx(-16.2), wz(-5.4), ws(2.6), 0, Math.PI * 2);
+  ctx.fill();
+  ctx.restore();
   // Central fountain cobblestone ring plaza (r = 5.4..8.6)
   strokeRoadbed(c => { c.beginPath(); c.arc(wx(0), wz(0), ws(7.0), 0, Math.PI * 2); }, 3.2);
   // Inner paved apron right around fountain pool
@@ -170,6 +183,15 @@ export function createVillageGroundTextures() {
         0.21 + rand() * 0.07,
         (rand() - 0.5) * 0.35
       );
+    }
+  }
+
+  // Cobblestones along the west forecourt path leading up to the Ruined Gothic Temple portal
+  for (let t = 0; t <= 1; t += 0.085) {
+    const px = THREE.MathUtils.lerp(-15.0, -16.2, t) + Math.sin(t * Math.PI) * -0.45;
+    const pz = THREE.MathUtils.lerp(1.2, -5.4, t);
+    for (let dx = -0.95; dx <= 0.95; dx += 0.62) {
+      drawCobble(px + dx + (rand() - 0.5) * 0.1, pz + (rand() - 0.5) * 0.12, 0.25 + rand() * 0.07, 0.22 + rand() * 0.07, (rand() - 0.5) * 0.35, 1);
     }
   }
 
@@ -281,18 +303,19 @@ export async function loadVillageAssets(world) {
   const base = import.meta.env?.BASE_URL ?? './';
   const loader = new GLTFLoader();
   try {
-    const [tallGltf, cozyGltf, lampGltf, bridgeGltf, oakGltf, pineGltf] = await Promise.all([
+    const [tallGltf, cozyGltf, lampGltf, bridgeGltf, oakGltf, pineGltf, templeExtGltf] = await Promise.all([
       loader.loadAsync(`${base}assets/village/cottage-tall.glb`),
       loader.loadAsync(`${base}assets/village/cottage-cozy.glb`),
       loader.loadAsync(`${base}assets/village/village-lamp.glb`),
       loader.loadAsync(`${base}assets/village/stone-bridge.glb`),
       loader.loadAsync(`${base}assets/environment/village-oak.glb`),
       loader.loadAsync(`${base}assets/environment/pine-tall.glb`),
+      loader.loadAsync(`${base}assets/temple/temple-exterior.glb`),
     ]);
 
     const villageRoot = new THREE.Group();
     villageRoot.name = 'Meshy storybook Willowmere assets';
-    world.scene.add(villageRoot);
+    (world.exteriorGroup || world.scene).add(villageRoot);
 
     // 1. Mount Meshy Storybook Cottages (tall 2-story + cozy 1-story) with warm twilight window glow
     const cottageTemplates = {
@@ -351,7 +374,54 @@ export async function loadVillageAssets(world) {
       villageRoot.add(g);
     }
 
-    // 2. Mount Curved Mossy Stone Arch Bridge over Willowmere stream
+    // 2. Mount Ruined Gothic Temple Exterior on the west side of Willowmere (echoing art/panorama.jpeg!)
+    if (world.templeAnchor) {
+      const templeMesh = cloneWithFreshMaterials(templeExtGltf.scene);
+      prepPropMaterials(templeMesh, { roughnessFloor: 0.86, castShadow: true, receiveShadow: true });
+      const tg = new THREE.Group();
+      tg.position.set(world.templeAnchor.x, -0.08, world.templeAnchor.z);
+      // Orient the pointed Gothic arched entrance & rose window warmly toward the bridge & village plaza
+      tg.rotation.y = world.templeAnchor.rotation;
+      templeMesh.scale.setScalar(13.4);
+      tg.add(templeMesh);
+
+      // Warm golden sanctuary glow beckoning from the arched Temple doorway & stained glass at twilight
+      const doorLight = new THREE.PointLight(0xffc66e, 9.5, 16, 1.7);
+      doorLight.position.set(0.2, 2.7, 6.2);
+      tg.add(doorLight);
+
+      const roseGlow = new THREE.Sprite(
+        new THREE.SpriteMaterial({
+          map: world.texture,
+          color: 0xffd584,
+          transparent: true,
+          opacity: 0.42,
+          depthWrite: false,
+          blending: THREE.AdditiveBlending,
+        })
+      );
+      roseGlow.position.set(0.3, 6.4, 5.5);
+      roseGlow.scale.set(4.8, 4.8, 1);
+      tg.add(roseGlow);
+
+      const portalGlow = new THREE.Sprite(
+        new THREE.SpriteMaterial({
+          map: world.texture,
+          color: 0xffcf78,
+          transparent: true,
+          opacity: 0.56,
+          depthWrite: false,
+          blending: THREE.AdditiveBlending,
+        })
+      );
+      portalGlow.position.set(0.3, 2.2, 5.8);
+      portalGlow.scale.set(3.8, 4.4, 1);
+      tg.add(portalGlow);
+
+      villageRoot.add(tg);
+    }
+
+    // 3. Mount Curved Mossy Stone Arch Bridge over Willowmere stream
     if (world.bridgeAnchor) {
       const bridgeMesh = cloneWithFreshMaterials(bridgeGltf.scene);
       prepPropMaterials(bridgeMesh, { roughnessFloor: 0.88, castShadow: true, receiveShadow: true });

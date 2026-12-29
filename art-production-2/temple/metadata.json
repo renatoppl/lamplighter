@@ -1,0 +1,50 @@
+{
+  "milestone": "milestone-3-gothic-temple",
+  "total_credits": 90,
+  "assets": [
+    {
+      "name": "temple-exterior",
+      "tool": "image_to_3d",
+      "task_id": "01a2c251-e73f-760f-bda9-5ed46ed5f681",
+      "ai_model": "meshy-7.5",
+      "texture_model": "meshy-7",
+      "target_polycount": 20000,
+      "credits": 30,
+      "source": "art-production-2/temple/inputs/temple-exterior-ref.png",
+      "game_glb": "ember-and-breeze/public/assets/temple/temple-exterior.glb"
+    },
+    {
+      "name": "gothic-pillar",
+      "tool": "image_to_3d",
+      "task_id": "01a2c251-eea9-71d6-aa30-b80e0414b8a9",
+      "ai_model": "meshy-smart-topology-latest",
+      "texture_model": "meshy-7",
+      "target_polycount": 6500,
+      "credits": 20,
+      "source": "art-production-2/temple/inputs/gothic-pillar-ref.png",
+      "game_glb": "ember-and-breeze/public/assets/temple/gothic-pillar.glb"
+    },
+    {
+      "name": "candelabra",
+      "tool": "image_to_3d",
+      "task_id": "01a2c251-f3c1-75fb-a843-000021074316",
+      "ai_model": "meshy-smart-topology-latest",
+      "texture_model": "meshy-7",
+      "target_polycount": 5500,
+      "credits": 20,
+      "source": "art-production-2/temple/inputs/candelabra-ref.png",
+      "game_glb": "ember-and-breeze/public/assets/temple/candelabra.glb"
+    },
+    {
+      "name": "sanctuary-table",
+      "tool": "image_to_3d",
+      "task_id": "01a2c251-fa1d-7112-83ef-721c68e85a81",
+      "ai_model": "meshy-smart-topology-latest",
+      "texture_model": "meshy-7",
+      "target_polycount": 7500,
+      "credits": 20,
+      "source": "art-production-2/temple/inputs/sanctuary-table-ref.png",
+      "game_glb": "ember-and-breeze/public/assets/temple/sanctuary-table.glb"
+    }
+  ]
+}

@@ -21,6 +21,9 @@
 .intro-links{display:flex;flex-wrap:wrap;align-items:center;gap:14px 24px;margin:20px 0 0}
 .replay-opening{display:block;border:0;background:transparent;padding:0;margin:0;color:#c5ceb6;font-size:12px;letter-spacing:.3px}
 .replay-opening:hover{color:#fff0c5}.pause-modal .replay-opening{margin:0 auto 14px}
+.erase-save{display:inline-block;border:0;background:transparent;padding:0;margin:0;color:#d6b29a;font-size:12px;letter-spacing:.3px;transition:color .2s}
+.erase-save:hover{color:#ffd8ba;text-decoration:underline;text-underline-offset:4px}
+.erase-confirm{margin-top:10px;font-size:11px;color:#d6cbb2}
 .studio-link{display:inline-block;color:#d9c896;text-decoration:none;font-size:12px;letter-spacing:.3px;transition:color .2s}
 .studio-link:hover{color:#fff0c5;text-decoration:underline;text-underline-offset:4px}
 .pause-studio-link{display:block;margin:0 auto 24px}
@@ -30,10 +33,10 @@
 @media(max-width:800px){.pip-status{right:22px;top:auto;bottom:65px;width:180px;text-align:right}.pip-status p{font-size:16px}.pip-name{font-size:8px}.controls>div:last-of-type{display:none}.objective{max-width:205px}.objective>p{max-width:190px}.subtitle{bottom:260px;max-width:85%;font-size:17px}.interact{bottom:150px}.location{font-size:18px}.pip-status .breath-track{margin-left:50px}.opening-caption{max-width:90%}}
 @media(pointer:coarse){.pip-status{bottom:250px}.subtitle{bottom:350px}.interact{bottom:150px;min-width:180px}}
 
-/* Pale water needs a quiet backing so the same clues remain readable. */
-.playing[data-area="bridges"] .objective{padding:18px;border:1px solid #d7d9b326;border-radius:8px;background:linear-gradient(110deg,#102f2bea,#102f2bb3);backdrop-filter:blur(5px)}
-.playing[data-area="bridges"] .pip-status{padding:14px;border-radius:8px;background:#102f2bc9;backdrop-filter:blur(5px)}
-@media(max-width:800px){.playing[data-area="bridges"] .objective{padding:13px;max-width:210px}.playing[data-area="bridges"] .objective h2{font-size:24px}.playing[data-area="bridges"] .pip-status{padding:10px}}
+/* Luminous cathedral stained glass needs a quiet translucent HUD backing for crisp legibility. */
+.playing[data-area="temple"] .objective{padding:18px;border:1px solid #d7d9b326;border-radius:8px;background:linear-gradient(110deg,#10232de6,#10232db0);backdrop-filter:blur(6px)}
+.playing[data-area="temple"] .pip-status{padding:14px;border-radius:8px;background:#10232dc9;backdrop-filter:blur(6px)}
+@media(max-width:800px){.playing[data-area="temple"] .objective{padding:13px;max-width:210px}.playing[data-area="temple"] .objective h2{font-size:24px}.playing[data-area="temple"] .pip-status{padding:10px}}
 
 @media(max-width:600px){
   .playing[data-area="bridges"] .objective{top:88px;left:24px;right:24px;max-width:none;padding:12px 14px}

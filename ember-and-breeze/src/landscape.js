@@ -90,8 +90,7 @@ export function valleyHeight(x, z) {
     villageBlend *
       (Math.max(mountain, (foothills + left + right) * valleyCarve) +
         noise(x, z) * 1.8 * smooth(50, 150, -z));
-  const basin = smooth(46, 55, -z) * (1 - smooth(86, 104, -z)) * (1 - smooth(35, 52, Math.abs(x)));
-  return THREE.MathUtils.lerp(height, -5, basin);
+  return height;
 }
 
 function material(color, extra = {}) {
@@ -440,11 +439,13 @@ export class Landscape {
   }
 
   buildRoute() {
-    // Winding illuminated mountain switchback road climbing gracefully from the Sunken Bridges overlook
-    // up the broad south face of the Hero Summit Mountain to the Great Lantern Tree!
+    // Winding illuminated mountain switchback road starting right outside Willowmere's north arch
+    // and climbing gracefully across the valley meadow up the Hero Summit Mountain to the Great Lantern Tree!
     const route = [
-      [0, -96],
-      [10, -138],
+      [0, -22],
+      [4, -56],
+      [-5, -96],
+      [12, -138],
       [-4, -178],
       [24, -216],
       [-10, -252],
@@ -640,9 +641,10 @@ export class Landscape {
       const r = 30 + random() * 19;
       const x = Math.sin(a) * r;
       const z = Math.cos(a) * r;
-      // Keep north playable corridor, south camera approach & stream clear
-      if (z < -18 && Math.abs(x) < 16) continue;
+      // Keep north road exit, south camera approach, Temple grounds & stream clear
+      if (z < -18 && Math.abs(x) < 11) continue;
       if (z > 13 && Math.abs(x) < 22) continue;
+      if (Math.hypot(x + 20.5, z + 9.5) < 12.5) continue;
       if (Math.abs(x - this.riverX(z)) < 5.5) continue;
       perimeterPines.push([x, z, 8.2 + random() * 5.6]);
     }
@@ -682,9 +684,9 @@ export class Landscape {
       const treeline = 52 + noise(x * 0.7, z * 0.7) * 9;
       if (y > treeline) continue;
 
-      // Keep playable Willowmere, Forest, Sunken Bridges basin, river, and winding switchback road clear
-      if (Math.hypot(x, z) < 40) continue;
-      if (Math.abs(x) < 46 && z < -45 && z > -104) continue;
+      // Keep playable Willowmere, Ruined Gothic Temple, river, and winding switchback road clear
+      if (Math.hypot(x, z) < 39) continue;
+      if (Math.hypot(x + 20.5, z + 9.5) < 12.5) continue;
       if (z > -195 && Math.abs(x - this.riverX(z)) < 7.5) continue;
       if (this.nearRoute(x, z, 8.8)) continue;
       // Keep the camera flight corridor from (67,82,190) to (10.7,28,32) clean right underneath
