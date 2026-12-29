@@ -43,7 +43,7 @@ export class World {
     this.terrain();this.paths();this.water();this.village();this.shrine();this.forest();this.plants();this.details();buildBridgesScenery(this.scene);this.batchScenery();this.landscape=new Landscape(this.scene,this.texture);
     LAMPS.forEach((l,i)=>this.createLamp(l,i));this.hero=this.character(false);this.hero.position.set(0,0,11);this.hero.rotation.y=.3;this.scene.add(this.hero);this.pip=this.character(true);this.pip.position.set(-2,0,12);this.scene.add(this.pip);
     this.introCast=new THREE.Group();this.scene.add(this.introCast);
-    this.introHero=this.character(false);this.introHero.position.set(.2,0,11);this.introHero.rotation.y=-.38;
+    this.introHero=this.character(false);this.introHero.position.set(.2,0,11);this.introHero.rotation.y=-.84;
     this.introPip=this.character(true);this.introPip.position.set(1.75,0,11.25);this.introPip.rotation.y=-2.05;
     this.introCast.add(this.introHero,this.introPip);
     const portraitLight=new THREE.PointLight(0xffdca6,4,7,2);portraitLight.position.set(.75,2.5,12);this.introCast.add(portraitLight);
