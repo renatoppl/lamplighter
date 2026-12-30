@@ -66,6 +66,22 @@ function syncIntroSaveButtons() {
   if (!hasProgress) $('erase-save-confirm')?.classList.add('hidden');
 }
 
+function syncSoundLabel() {
+  $('sound-off').classList.toggle('hidden', music.on);
+  $('sound').setAttribute('aria-label', music.on ? 'Mute sound' : 'Enable sound');
+  $('sound-note').textContent = music.on ? `♪ ${music.currentTrackTitle}` : 'Best with sound';
+  const os = $('opening-sound');
+  if (os) os.textContent = music.on ? `♪ ${music.currentTrackTitle}` : '♪ Sound';
+}
+music.onTrackChange = () => syncSoundLabel();
+
+function syncMusicScene() {
+  if (!world) return;
+  if (world.opening.active) music.setScene('opening');
+  else if (state.location === 'temple') music.setScene('temple');
+  else music.setScene('village');
+}
+
 function syncOpening() {
   const active = world.opening.active,
     p = world.opening.progress;
@@ -86,6 +102,7 @@ function syncOpening() {
     $('opening-line').textContent = copy[2];
     openingCaption = beat;
   }
+  syncMusicScene();
   if (openingWasActive && !active) {
     if (started) fadeToJourney();
     (started ? $('world') : $('begin')).focus();
@@ -107,6 +124,7 @@ function replayOpening() {
   $('pause-opening').focus();
 }
 
+$('opening-sound')?.addEventListener('click', () => audioToggle());
 $('pause-opening').addEventListener('click', () => {
   world.opening.paused = !world.opening.paused;
   syncOpening();
@@ -202,11 +220,10 @@ function closeModal() {
 
 async function audioToggle(force = false) {
   try {
+    syncMusicScene();
     if (music.on && !force) music.stop();
     else await music.start();
-    $('sound-off').classList.toggle('hidden', music.on);
-    $('sound').setAttribute('aria-label', music.on ? 'Mute sound' : 'Enable sound');
-    $('sound-note').textContent = music.on ? 'Sound is on' : 'Best with sound';
+    syncSoundLabel();
   } catch {
     say('The grove is quiet for now. Tap the sound button to try again.');
   }
@@ -280,6 +297,7 @@ function transitionLocation(targetLocation) {
       world.pip.rotation.y = 0.65;
     }
     world.setLocation(targetLocation, { snapCamera: true });
+    syncMusicScene();
     makePip();
     world.syncStory(state, false);
     save();

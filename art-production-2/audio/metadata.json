@@ -1,0 +1,30 @@
+{
+  "milestone": "milestone-4-lyria-soundtrack",
+  "model": "lyria-4",
+  "tracks": [
+    {
+      "scene": "opening",
+      "title": "Twilight Canopy",
+      "file": "ember-and-breeze/public/assets/audio/opening-vista.mp3",
+      "duration_sec": 179.9,
+      "bitrate_kbps": 192,
+      "mood": "Sweeping twilight wonder over snow-capped alpine mountains and the Great Summit Lantern Tree (D major, 72 BPM, purely instrumental)"
+    },
+    {
+      "scene": "village",
+      "title": "Firefly Village",
+      "file": "ember-and-breeze/public/assets/audio/willowmere-evening.mp3",
+      "duration_sec": 219.9,
+      "bitrate_kbps": 192,
+      "mood": "Cozy acoustic evening exploration in Willowmere with felt piano, lute, wooden flute, and warm cello (G major, 80 BPM, purely instrumental)"
+    },
+    {
+      "scene": "temple",
+      "title": "Sacred Sanctuary",
+      "file": "ember-and-breeze/public/assets/audio/temple-sanctuary.mp3",
+      "duration_sec": 188.6,
+      "bitrate_kbps": 192,
+      "mood": "Reverent sunlit Gothic cathedral interior with airy flute organ pads, crystalline harp harmonics, and solo cello (D Dorian, 64 BPM, purely instrumental)"
+    }
+  ]
+}
