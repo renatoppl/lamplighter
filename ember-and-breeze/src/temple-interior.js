@@ -1,6 +1,7 @@
 import * as THREE from 'three';
-import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import { TEMPLE_CANDLES, TEMPLE_EXIT, TEMPLE_TABLE } from './puzzle.mjs';
+import { isMobileDevice } from './mobile.js';
+import { loadGLB } from './asset-cache.js';
 
 function rng(seed) {
   return () => {
@@ -12,7 +13,7 @@ function rng(seed) {
 // High-resolution luminous Gothic stained-glass Rose Window texture matching art/temple.jpeg
 function createRoseWindowTexture() {
   if (typeof document === 'undefined') return null;
-  const size = 1024;
+  const size = isMobileDevice() ? 512 : 1024;
   const c = document.createElement('canvas');
   c.width = c.height = size;
   const ctx = c.getContext('2d');
@@ -399,7 +400,7 @@ function makePointedArchCurve(span, springY, apexY, steps = 24) {
 }
 
 export class TempleInterior {
-  constructor(scene, glowTexture) {
+  constructor(scene, glowTexture, { lazy = false } = {}) {
     this.group = new THREE.Group();
     this.group.name = 'Soaring Ruined Gothic Temple Interior';
     this.group.visible = false;
@@ -445,7 +446,13 @@ export class TempleInterior {
     this.buildSanctuaryTable();
     this.buildLightShaftsAndMotes();
 
-    this.assetsReady = this.loadInteriorAssets();
+    this._assetsPromise = null;
+    this.assetsReady = lazy ? Promise.resolve(false) : this.ensureAssets({ track: true });
+  }
+
+  ensureAssets({ track = false } = {}) {
+    if (!this._assetsPromise) this._assetsPromise = this.loadInteriorAssets({ track });
+    return this._assetsPromise;
   }
 
   buildLighting() {
@@ -941,15 +948,13 @@ export class TempleInterior {
     this.group.add(this.dustMotes);
   }
 
-  async loadInteriorAssets() {
+  async loadInteriorAssets({ track = true } = {}) {
     if (typeof window === 'undefined') return false;
-    const base = import.meta.env?.BASE_URL ?? './';
-    const loader = new GLTFLoader();
     try {
       const [pillarGltf, candGltf, tableGltf] = await Promise.all([
-        loader.loadAsync(`${base}assets/temple/gothic-pillar.glb`),
-        loader.loadAsync(`${base}assets/temple/candelabra.glb`),
-        loader.loadAsync(`${base}assets/temple/sanctuary-table.glb`),
+        loadGLB('assets/temple/gothic-pillar.glb', { track }),
+        loadGLB('assets/temple/candelabra.glb', { track }),
+        loadGLB('assets/temple/sanctuary-table.glb', { track }),
       ]);
 
       const prep = root => {

@@ -1,6 +1,7 @@
 import * as THREE from 'three';
-import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import * as SkeletonUtils from 'three/addons/utils/SkeletonUtils.js';
+import { isMobileDevice } from './mobile.js';
+import { loadGLB } from './asset-cache.js';
 
 const IDLE_YAW_OFFSET = 0.76; // Compensates for Mixamo Idle's -43.5 deg root stance yaw
 const PALM_GRIP_LOCAL = new THREE.Vector3(0.0, 0.126, 0.048);
@@ -206,15 +207,15 @@ class RiggedActorController {
   }
 }
 
-const BASE = import.meta.env?.BASE_URL ?? './';
-
 export async function loadRiggedCast(world) {
-  const loader = new GLTFLoader();
+  if (typeof window === 'undefined') return false;
+  // Mobile loads 1024px/512px JPEG GLBs (~5.3 MB, 5.5x less VRAM); desktop keeps full 2048px originals.
+  const dir = isMobileDevice() ? 'assets/characters/mobile' : 'assets/characters';
   try {
     const [llGltf, staffGltf, pipGltf] = await Promise.all([
-      loader.loadAsync(`${BASE}assets/characters/lamplighter.glb`),
-      loader.loadAsync(`${BASE}assets/characters/staff.glb`),
-      loader.loadAsync(`${BASE}assets/characters/pip.glb`),
+      loadGLB(`${dir}/lamplighter.glb`),
+      loadGLB(`${dir}/staff.glb`),
+      loadGLB(`${dir}/pip.glb`),
     ]);
 
     const llOpts = {

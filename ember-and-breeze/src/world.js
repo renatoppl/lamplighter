@@ -13,6 +13,7 @@ import { loadRiggedCast } from './rigged-characters.js';
 import { createWater } from './water.js';
 import { createVillageGroundTextures, createMossyStoneBump, loadVillageAssets } from './village-assets.js';
 import { TempleInterior } from './temple-interior.js';
+import { isMobileDevice } from './mobile.js';
 
 const C = {
   ground: 0x526c48,
@@ -87,10 +88,11 @@ function glowTexture() {
 export class World {
   constructor(canvas) {
     this.canvas = canvas;
+    this.mobile = isMobileDevice();
     this.time = 0;
     this.started = false;
     this.reducedMotion = false;
-    this.quality = 'high';
+    this.quality = this.mobile ? 'low' : 'high';
     this.location = 'village';
     this.lamps = [];
     this.colliders = [];
@@ -113,9 +115,13 @@ export class World {
     this.villageFog = new THREE.Color(0x243447);
     this.templeFog = new THREE.Color(0x1a2232);
 
-    this.renderer = new THREE.WebGLRenderer({ canvas, antialias: true, powerPreference: 'high-performance' });
-    this.renderer.setPixelRatio(Math.min(devicePixelRatio, 1.6));
-    this.renderer.shadowMap.enabled = true;
+    this.renderer = new THREE.WebGLRenderer({
+      canvas,
+      antialias: !this.mobile,
+      powerPreference: this.mobile ? 'default' : 'high-performance',
+    });
+    this.renderer.setPixelRatio(this.mobile ? Math.min(devicePixelRatio, 1.25) : Math.min(devicePixelRatio, 1.6));
+    this.renderer.shadowMap.enabled = !this.mobile;
     this.renderer.shadowMap.type = THREE.PCFSoftShadowMap;
     this.renderer.toneMapping = THREE.ACESFilmicToneMapping;
     this.renderer.toneMappingExposure = 1.16;
@@ -126,11 +132,9 @@ export class World {
     this.look = new THREE.Vector3(0, 1, 0);
     this.camera.lookAt(this.look);
 
-    this.composer = new EffectComposer(this.renderer);
-    this.composer.addPass(new RenderPass(this.scene, this.camera));
-    this.bloom = new UnrealBloomPass(new THREE.Vector2(800, 600), 0.48, 0.6, 0.85);
-    this.composer.addPass(this.bloom);
-    this.composer.addPass(new OutputPass());
+    this.composer = null;
+    this.bloom = null;
+    if (!this.mobile) this.ensureComposer();
 
     this.texture = glowTexture();
 
@@ -181,7 +185,8 @@ export class World {
     this.makeFireflies();
 
     // Dedicated soaring Gothic Temple interior (Option A: seamless doorway fade)
-    this.templeInterior = new TempleInterior(this.scene, this.texture);
+    // Mobile defers loading temple interior GLBs until the player enters the temple.
+    this.templeInterior = new TempleInterior(this.scene, this.texture, { lazy: this.mobile });
 
     // Companions stay at scene root so they travel seamlessly between Willowmere and the Temple interior
     this.hero = this.character(false);
@@ -806,6 +811,7 @@ export class World {
     this.templeInterior.group.visible = inTemple;
     this.scene.background.set(inTemple ? 0x161d2b : 0x1b2538);
     if (inTemple) {
+      this.templeInterior.ensureAssets();
       this.scene.fog.color.copy(this.templeFog);
       this.scene.fog.density = 0.009;
       this.goalAngle = 0;
@@ -1074,19 +1080,33 @@ export class World {
     return null;
   }
 
+  ensureComposer() {
+    if (this.composer) return this.composer;
+    this.composer = new EffectComposer(this.renderer);
+    this.composer.addPass(new RenderPass(this.scene, this.camera));
+    this.bloom = new UnrealBloomPass(new THREE.Vector2(800, 600), 0.48, 0.6, 0.85);
+    this.composer.addPass(this.bloom);
+    this.composer.addPass(new OutputPass());
+    return this.composer;
+  }
+
   resize() {
-    const w = this.canvas.clientWidth,
-      h = this.canvas.clientHeight;
+    const w = this.canvas.clientWidth || window.innerWidth,
+      h = this.canvas.clientHeight || window.innerHeight;
+    if (!w || !h) return;
     this.camera.aspect = w / h;
     this.camera.updateProjectionMatrix();
     this.renderer.setSize(w, h, false);
-    this.composer.setSize(w, h);
+    if (this.composer) this.composer.setSize(w, h);
   }
 
   setQuality(q) {
     this.quality = q;
-    this.renderer.setPixelRatio(q === 'low' ? 1 : Math.min(devicePixelRatio, 1.6));
+    const lowDpr = this.mobile ? Math.min(devicePixelRatio, 1.25) : 1;
+    const highDpr = Math.min(devicePixelRatio, 1.6);
+    this.renderer.setPixelRatio(q === 'low' ? lowDpr : highDpr);
     this.renderer.shadowMap.enabled = q !== 'low';
+    if (q !== 'low') this.ensureComposer();
     this.resize();
   }
 
@@ -1329,7 +1349,7 @@ export class World {
       this.landscape.update(t, this.camera, motion);
     }
 
-    if (this.quality === 'low') this.renderer.render(this.scene, this.camera);
+    if (this.quality === 'low' || !this.composer) this.renderer.render(this.scene, this.camera);
     else this.composer.render();
   }
 }

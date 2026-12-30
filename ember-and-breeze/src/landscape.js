@@ -1,6 +1,6 @@
 import { createWater } from './water.js';
 import * as THREE from 'three';
-import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
+import { loadGLB } from './asset-cache.js';
 
 // The distant valley is scenic only. The original village owns gameplay geometry.
 // Shaped to echo art/panorama.jpeg: broad, interlocking snow-capped alpine massifs on the left
@@ -892,14 +892,12 @@ export class Landscape {
   async loadEnvironmentAssets(glow) {
     // Skip GLB network loading in Node unit tests where window/fetch of local assets isn't available
     if (typeof window === 'undefined') return false;
-    const base = import.meta.env?.BASE_URL ?? './';
-    const loader = new GLTFLoader();
     try {
       const [summitGltf, pineTallGltf, pineSnowGltf, oakGltf] = await Promise.all([
-        loader.loadAsync(`${base}assets/environment/summit-tree.glb`),
-        loader.loadAsync(`${base}assets/environment/pine-tall.glb`),
-        loader.loadAsync(`${base}assets/environment/pine-snow.glb`),
-        loader.loadAsync(`${base}assets/environment/village-oak.glb`),
+        loadGLB('assets/environment/summit-tree.glb'),
+        loadGLB('assets/environment/pine-tall.glb'),
+        loadGLB('assets/environment/pine-snow.glb'),
+        loadGLB('assets/environment/village-oak.glb'),
       ]);
 
       // 1. Mount hero Great Summit Lantern Tree rooted cleanly in the summit snow-rock knoll (36u tall x ~56u wide)

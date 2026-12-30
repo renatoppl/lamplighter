@@ -3,6 +3,8 @@ import * as THREE from 'three';
 import { World } from './world.js';
 import { Music } from './music.js';
 import { PipBrain } from './pip.mjs';
+import { applyDeviceClasses, isTouchUI } from './mobile.js';
+import { onAssetProgress } from './asset-cache.js';
 import {
   LAMPS,
   TEMPLE_CANDLES,
@@ -22,6 +24,8 @@ import {
 } from './puzzle.mjs';
 
 const $ = id => document.getElementById(id);
+applyDeviceClasses();
+const TOUCH_UI = isTouchUI();
 const SAVE_KEY = 'willowmere-journey-v4';
 const LEGACY_KEYS = ['willowmere-journey-v3', 'willowmere-journey-v2'];
 
@@ -257,12 +261,19 @@ function begin() {
   $('world').focus();
   ui();
   if (state.location === 'temple') {
-    say('Moonlight falls through the broken vault. Press E beside the candelabras or the carved stone table.', 9);
+    say(
+      TOUCH_UI
+        ? 'Moonlight falls through the broken vault. Tap Kindle beside the candelabras or Inspect at the stone table.'
+        : 'Moonlight falls through the broken vault. Press E beside the candelabras or the carved stone table.',
+      9
+    );
   } else {
     say(
       hasSavedProgress(state)
         ? 'Your sparks are remembered. Pip is ready to wander.'
-        : 'E kindles a nearby lamp. Space sings to Pip. Cross the stone bridge to explore the Old Temple.',
+        : TOUCH_UI
+          ? 'Use the stick or tap to wander. Tap Kindle near a lamp, ✧ Sing for Pip, or drag to turn the camera.'
+          : 'E kindles a nearby lamp. Space sings to Pip. Cross the stone bridge to explore the Old Temple.',
       10
     );
   }
@@ -483,7 +494,9 @@ function updatePip(dt) {
               ? 'Pip is waiting where you sang.'
               : state.location === 'temple'
                 ? 'Pip is admiring the stained glass.'
-                : 'Pip is wandering. Space invites him over.';
+                : TOUCH_UI
+                  ? 'Pip is wandering. Tap ✧ to invite him.'
+                  : 'Pip is wandering. Space invites him over.';
   if (label !== pipLabel) {
     $('pip-thought').textContent = label;
     pipLabel = label;
@@ -515,6 +528,10 @@ $('restart').addEventListener('click', () => $('restart-confirm').classList.remo
 $('confirm-restart').addEventListener('click', () => eraseAndRestart({ enterVillage: true }));
 document.querySelectorAll('[data-close]').forEach(b => b.addEventListener('click', closeModal));
 $('light-action').addEventListener('click', () => {
+  action();
+  $('world').focus();
+});
+$('touch-action')?.addEventListener('click', () => {
   action();
   $('world').focus();
 });
@@ -632,6 +649,7 @@ function joystickMove(e) {
   destination = null;
 }
 $('joystick').addEventListener('pointerdown', e => {
+  e.stopPropagation();
   joystickId = e.pointerId;
   $('joystick').setPointerCapture(e.pointerId);
   joystickMove(e);
@@ -673,10 +691,16 @@ function frame(now) {
 
     nearAction = computeNearAction();
     $('interact').classList.toggle('hidden', !nearAction);
+    const touchBtn = $('touch-action');
+    if (touchBtn) touchBtn.classList.toggle('hidden', !nearAction);
     if (nearAction) {
       $('near-label').textContent = nearAction.label;
       $('light-action').disabled = nearAction.disabled;
       $('light-label').textContent = nearAction.verb;
+      if (touchBtn) {
+        touchBtn.disabled = nearAction.disabled;
+        $('touch-action-label').textContent = nearAction.verb;
+      }
     }
     updatePip(dt);
     if (gameTime - saveAt > 4) {
@@ -709,10 +733,24 @@ function frame(now) {
 }
 
 async function init() {
+  const stopProgress = onAssetProgress(({ loaded, total, ratio }) => {
+    const fill = $('loading-fill');
+    const detail = $('loading-detail');
+    if (fill) fill.style.width = `${Math.round(ratio * 100)}%`;
+    if (detail && total > 0) detail.textContent = `Loading models (${loaded} / ${total})`;
+  });
   try {
     await new Promise(r => setTimeout(r, 70));
     world = new World($('world'));
-    await Promise.all([world.charactersReady, world.landscape.assetsReady, world.villageReady, world.templeReady]);
+    $('quality').value = world.quality;
+    $('world').addEventListener('webglcontextlost', e => {
+      e.preventDefault();
+      $('error-text').textContent = 'Graphics memory was interrupted by your device. Tap Try again to resume your journey.';
+      $('error').classList.remove('hidden');
+    });
+    const templeStartup = state.location === 'temple' ? world.templeInterior.ensureAssets({ track: true }) : world.templeReady;
+    await Promise.all([world.charactersReady, world.landscape.assetsReady, world.villageReady, templeStartup]);
+    stopProgress();
     world.syncStory(state, false);
     if (state.location === 'temple') {
       world.hero.position.set(state.x, 0, state.z);
@@ -730,15 +768,20 @@ async function init() {
     makePip();
     world.reducedMotion = $('reduced-motion').checked;
     if (world.reducedMotion) world.skipOpening();
+    if (TOUCH_UI) $('pip-thought').textContent = 'Tap ✧ to invite him over.';
     syncIntroSaveButtons();
     syncOpening();
     ui();
-    window.addEventListener('resize', () => world.resize());
+    const onResize = () => world.resize();
+    window.addEventListener('resize', onResize);
+    window.addEventListener('orientationchange', () => setTimeout(onResize, 120));
+    window.visualViewport?.addEventListener('resize', onResize);
     $('loading').classList.add('loaded');
     $('loading').setAttribute('aria-hidden', 'true');
     lastTime = performance.now();
     requestAnimationFrame(frame);
   } catch (error) {
+    stopProgress();
     console.error(error);
     $('loading').classList.add('hidden');
     $('error').classList.remove('hidden');

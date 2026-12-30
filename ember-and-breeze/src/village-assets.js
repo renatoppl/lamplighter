@@ -1,5 +1,6 @@
 import * as THREE from 'three';
-import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
+import { isMobileDevice } from './mobile.js';
+import { loadGLB } from './asset-cache.js';
 
 function rng(seed) {
   return () => {
@@ -11,7 +12,8 @@ function rng(seed) {
 // Painterly mossy meadow + woven cobblestone courtyard texture & matching bump map for Willowmere (110x110u)
 export function createVillageGroundTextures() {
   if (typeof document === 'undefined') return { map: null, bumpMap: null };
-  const size = 1024;
+  // Desktop keeps full 1024x1024 painterly cobbles; mobile uses 512x512 (4x less VRAM & faster startup).
+  const size = isMobileDevice() ? 512 : 1024;
   const colCanvas = document.createElement('canvas');
   colCanvas.width = colCanvas.height = size;
   const ctx = colCanvas.getContext('2d');
@@ -300,17 +302,15 @@ function cloneWithFreshMaterials(template) {
 export async function loadVillageAssets(world) {
   // Skip network GLB loading in Node unit tests
   if (typeof window === 'undefined') return false;
-  const base = import.meta.env?.BASE_URL ?? './';
-  const loader = new GLTFLoader();
   try {
     const [tallGltf, cozyGltf, lampGltf, bridgeGltf, oakGltf, pineGltf, templeExtGltf] = await Promise.all([
-      loader.loadAsync(`${base}assets/village/cottage-tall.glb`),
-      loader.loadAsync(`${base}assets/village/cottage-cozy.glb`),
-      loader.loadAsync(`${base}assets/village/village-lamp.glb`),
-      loader.loadAsync(`${base}assets/village/stone-bridge.glb`),
-      loader.loadAsync(`${base}assets/environment/village-oak.glb`),
-      loader.loadAsync(`${base}assets/environment/pine-tall.glb`),
-      loader.loadAsync(`${base}assets/temple/temple-exterior.glb`),
+      loadGLB('assets/village/cottage-tall.glb'),
+      loadGLB('assets/village/cottage-cozy.glb'),
+      loadGLB('assets/village/village-lamp.glb'),
+      loadGLB('assets/village/stone-bridge.glb'),
+      loadGLB('assets/environment/village-oak.glb'),
+      loadGLB('assets/environment/pine-tall.glb'),
+      loadGLB('assets/temple/temple-exterior.glb'),
     ]);
 
     const villageRoot = new THREE.Group();

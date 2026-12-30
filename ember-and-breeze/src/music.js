@@ -1,3 +1,5 @@
+import { isMobileDevice } from './mobile.js';
+
 const TRACKS = {
   opening: { file: 'assets/audio/opening-vista.mp3', title: 'Twilight Canopy', volume: 0.68 },
   village: { file: 'assets/audio/willowmere-evening.mp3', title: 'Firefly Village', volume: 0.62 },
@@ -31,7 +33,7 @@ export class Music {
 
     const audio = new Audio(`${this._baseUrl()}${spec.file}`);
     audio.loop = true;
-    audio.preload = 'auto';
+    audio.preload = isMobileDevice() ? 'metadata' : 'auto';
     audio.crossOrigin = 'anonymous';
 
     const gain = this.ctx.createGain();
